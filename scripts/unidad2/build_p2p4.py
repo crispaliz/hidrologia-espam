@@ -1,5 +1,6 @@
 import sys
 from common import *
+from form_p2p4 import FORM_MD, FORM_CODE
 
 md(r"""
 # Práctica 2 · Paso 4 — Caudal pico e hidrograma triangular de tu cuenca
@@ -8,13 +9,14 @@ md(r"""
 
 Este paso **se resuelve a mano** en la hoja de cálculo
 [`hojas/P2_paso4_hoja_hidrograma.pdf`](https://github.com/crispaliz/hidrologia-espam/blob/main/hojas/P2_paso4_hoja_hidrograma.pdf).
-El cuaderno no reemplaza la hoja: **la revisa**. Escribes tus resultados en la celda 1, el cuaderno los compara con
-los suyos y luego te muestra tres comparaciones que no se pueden hacer a mano.
+El cuaderno no reemplaza la hoja: **la revisa**. Escribes tus resultados en el **formulario del bloque 4** (sin tocar
+código), el cuaderno los compara paso a paso con los suyos y luego te muestra tres comparaciones que no se pueden hacer a mano.
 
 | Bloque | Qué haces | Producto |
 |---|---|---|
 | 3 | Revisar los datos de entrada (A, tc, CN, P₂₄) | Tabla de datos de tu cuenca |
-| 4 | Hidrograma unitario triangular del SCS: de, tp, tb | Tiempos del hidrograma |
+| 4 | **Formulario de tu hoja a mano** y revisión paso a paso | `hoja_P2p4_….csv` |
+| 4b | Hidrograma unitario triangular del SCS: de, tp, tb | Tiempos del hidrograma |
 | 5 | Lluvia de duración de, lluvia efectiva y **caudal pico** para T = 10, 25, 100 | Tabla y revisión de tus valores |
 | 6 | Dibujo de los **hidrogramas triangulares** | Figura para el capítulo |
 | 7 | Comparación 1: hidrograma de la tormenta de 24 h (convolución) | ¿Cuánto cambia el pico? |
@@ -52,12 +54,10 @@ md(r"""
 - **TC_H:** tu **tiempo de concentración (Kirpich)** del capítulo 1, en horas (expediente_P2, apartado 1.3). Obligatorio.
 - **CUENCA, USAR_MI_CUENCA, RADIO_KM:** los mismos de los pasos anteriores. Con `USAR_MI_CUENCA = True` subes el
   `.gpkg` de tu cuenca de trabajo de la Unidad I, para que el área y el tc sean de la misma cuenca.
-- **Valores a mano** (de tu hoja): `TP_MANO` y el caudal pico de cada T en `QP_MANO`.
+- Los **valores de tu hoja a mano** no se escriben aquí: van en el formulario del bloque 4.
 - **ESTACION_Q:** estación de caudal para la comparación 3 (None = la del paso 3 de la Práctica 1).
 """)
 code(CONFIG_BASE + r'''TC_H       = None          # h, del capítulo 1 (obligatorio)
-TP_MANO    = None          # h, de tu hoja
-QP_MANO    = {10: None, 25: None, 100: None}   # m³/s, de tu hoja
 ESTACION_Q = None
 T_DISENO   = (10, 25, 100)
 ''')
@@ -79,15 +79,17 @@ DAT = pd.DataFrame({"Dato": ["Área A", "Tiempo de concentración tc", "CN (AMC 
 display(DAT)
 ''')
 
+md(FORM_MD)
+code(FORM_CODE)
 md(r"""
-## 4 · Tiempos del hidrograma unitario triangular (SCS)
+## 4b · Tiempos del hidrograma unitario triangular (SCS)
 - **Duración de la lluvia en exceso:** $d_e = 2\sqrt{t_c}$ (recomendación para cuencas grandes, Aparicio, 1992).
 - **Tiempo de retraso:** $t_r = 0{,}6\,t_c$ ; **tiempo al pico:** $t_p = d_e/2 + t_r$ ; **tiempo base:** $t_b = 2{,}67\,t_p$.
 """)
 code(r'''
 de = 2 * np.sqrt(TC_H); tr = 0.6 * TC_H; tp = de / 2 + tr; tb = 2.67 * tp
 print(f"de = {de:.2f} h · tr = {tr:.2f} h · tp = {tp:.2f} h · tb = {tb:.2f} h")
-if TP_MANO is not None: print(f"Tu tp a mano: {TP_MANO:.2f} h · diferencia {TP_MANO - tp:+.2f} h")
+if "tp" in MANO: print(f"Tu tp a mano: {MANO['tp']:.2f} h · diferencia {MANO['tp'] - tp:+.2f} h")
 ''')
 
 md(r"""
@@ -100,16 +102,16 @@ filas = []
 for T in T_DISENO:
     Pde = float(P_D(de, T)); pe = float(Pe(Pde, CN2)); pe3 = float(Pe(Pde, CN3))
     Qp = 0.208 * A_km2 * pe / tp; V = pe / 1000 * A_km2 * 1e6
-    filas.append((T, PT24(T), Pde, pe, Qp, 0.208 * A_km2 * pe3 / tp, V / 1e6, QP_MANO.get(T)))
+    filas.append((T, PT24(T), Pde, pe, Qp, 0.208 * A_km2 * pe3 / tp, V / 1e6, MANO.get(f"Qp_{T}", np.nan)))
 QP = pd.DataFrame(filas, columns=["T (años)", "P24 (mm)", "P_de (mm)", "Pe (mm)", "Qp (m³/s)", "Qp AMC III (m³/s)", "Volumen (hm³)", "Qp a mano (m³/s)"])
 display(QP.round(2))
 for _, r in QP.iterrows():
-    if r["Qp a mano (m³/s)"] is not None and not pd.isna(r["Qp a mano (m³/s)"]):
+    if not pd.isna(r["Qp a mano (m³/s)"]):
         e = 100 * (r["Qp a mano (m³/s)"] / r["Qp (m³/s)"] - 1)
         print(f"T={r['T (años)']:.0f}: tu Qp {r['Qp a mano (m³/s)']:.0f} m³/s · cuaderno {r['Qp (m³/s)']:.0f} m³/s · "
               f"{e:+.1f} % → " + ("✅ dentro del 5 %" if abs(e) <= 5 else "⚠️ revisa unidades y redondeos"))
     else:
-        print(f"T={r['T (años)']:.0f}: ✍️  escribe tu Qp a mano en QP_MANO[{r['T (años)']:.0f}]")
+        print(f"T={r['T (años)']:.0f}: ✍️  escribe tu Qp a mano en el formulario del bloque 4 y pulsa «Revisar mi hoja»")
 r = QP.iloc[0]
 print(f"Verificación del volumen (T={r['T (años)']:.0f}): ½·Qp·tb = {0.5 * r['Qp (m³/s)'] * tb * 3600 / 1e6:.2f} hm³ · Pe·A = {r['Volumen (hm³)']:.2f} hm³")
 ''')
@@ -215,13 +217,14 @@ f = "P2_paso4 · hidrograma unitario triangular SCS"
 exp = [("2.6", "Área A", round(A_km2, 1), "km²", "paso 1"), ("2.6", "Tiempo de concentración tc", TC_H, "h", "capítulo 1 (Kirpich)"),
        ("2.6", "CN (AMC II)", round(CN2, 1), "—", "paso 3"),
        ("2.6", "Duración de la lluvia en exceso de", round(de, 2), "h", "de = 2√tc (Aparicio, 1992)"),
-       ("2.6", "Tiempo al pico tp", round(tp, 2), "h", f), ("2.6", "Tiempo base tb", round(tb, 2), "h", f),
-       ("2.6", "tp a mano", TP_MANO if TP_MANO is not None else "", "h", "estudiante (hoja)")]
+       ("2.6", "Tiempo al pico tp", round(tp, 2), "h", f), ("2.6", "Tiempo base tb", round(tb, 2), "h", f)]
+if not MANO:
+    print("⚠️  El formulario del bloque 4 está vacío o no lo revisaste: llénalo, pulsa «Revisar mi hoja» y vuelve a ejecutar esta celda.")
+exp += [("2.6", f"{campo} a mano" + (f", T={T}" if T else ""), MANO.get(k, ""), u, "estudiante (hoja)") for k, campo, u, T in CLAVES]
 for _, r in QP.iterrows():
     T = int(r["T (años)"])
     exp += [("2.6", f"P de duración de, T={T}", round(r["P_de (mm)"], 1), "mm", f), ("2.6", f"Pe T={T}", round(r["Pe (mm)"], 1), "mm", f),
             ("2.6", f"Qp triangular T={T}", round(r["Qp (m³/s)"], 0), "m³/s", f),
-            ("2.6", f"Qp a mano T={T}", QP_MANO.get(T) if QP_MANO.get(T) is not None else "", "m³/s", "estudiante (hoja)"),
             ("2.6", f"Qp tormenta 24 h T={T}", round(CONV[T].max(), 0), "m³/s", "convolución HU 1 h"),
             ("2.6", f"Q racional T={T}", round(RAC.set_index('T (años)').loc[T, 'Q racional (m³/s)'], 0), "m³/s", "solo comparación"),
             ("2.6", f"Q instantáneo de crecidas T={T}", round(OBSQ.set_index('T (años)').loc[T, 'Q instantáneo Fuller (m³/s)'], 0), "m³/s", ORIGEN_Q)]

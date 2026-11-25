@@ -1,6 +1,6 @@
 import sys
 from common import *
-from form_p2p4 import FORM_MD, FORM_CODE
+from form_p2p4 import FORM_MD, FORM_CODE, DATOS_MD, DATOS_CODE
 
 md(r"""
 # Práctica 2 · Paso 4 — Caudal pico e hidrograma triangular de tu cuenca
@@ -14,7 +14,7 @@ código), el cuaderno los compara paso a paso con los suyos y luego te muestra t
 
 | Bloque | Qué haces | Producto |
 |---|---|---|
-| 3 | Revisar los datos de entrada (A, tc, CN, P₂₄) | Tabla de datos de tu cuenca |
+| 3 | **Formulario de datos de entrada**: tu tc y revisión de A, CN y P₂₄ | Tabla de datos de tu cuenca |
 | 4 | **Formulario de tu hoja a mano** y revisión paso a paso | `hoja_P2p4_….csv` |
 | 4b | Hidrograma unitario triangular del SCS: de, tp, tb | Tiempos del hidrograma |
 | 5 | Lluvia de duración de, lluvia efectiva y **caudal pico** para T = 10, 25, 100 | Tabla y revisión de tus valores |
@@ -51,14 +51,12 @@ El 0,208 sale de unidades: 1 mm sobre 1 km² en 1 hora, con la forma del triáng
 
 md(r"""
 ## 1 · CONFIGURACIÓN ✍️ (única celda que editas)
-- **TC_H:** tu **tiempo de concentración (Kirpich)** del capítulo 1, en horas (expediente_P2, apartado 1.3). Obligatorio.
 - **CUENCA, USAR_MI_CUENCA, RADIO_KM:** los mismos de los pasos anteriores. Con `USAR_MI_CUENCA = True` subes el
   `.gpkg` de tu cuenca de trabajo de la Unidad I, para que el área y el tc sean de la misma cuenca.
-- Los **valores de tu hoja a mano** no se escriben aquí: van en el formulario del bloque 4.
+- El **tiempo de concentración** y los **valores de tu hoja a mano** no se escriben aquí: van en los formularios de los bloques 3 y 4.
 - **ESTACION_Q:** estación de caudal para la comparación 3 (None = la del paso 3 de la Práctica 1).
 """)
-code(CONFIG_BASE + r'''TC_H       = None          # h, del capítulo 1 (obligatorio)
-ESTACION_Q = None
+code(CONFIG_BASE + r'''ESTACION_Q = None
 T_DISENO   = (10, 25, 100)
 ''')
 
@@ -68,16 +66,8 @@ Thiessen (paso 1), Gumbel y P₂₄ (paso 2) y CN ponderado (paso 3), sin gráfi
 """)
 code(CARGA + "\n" + GUMBEL + "\n" + CNB)
 
-md("## 3 · Datos de entrada de tu cuenca (cópialos en la hoja)")
-code(r'''
-if TC_H is None:
-    raise ValueError("Escribe en TC_H (celda 1) el tiempo de concentración de tu capítulo 1, en horas.")
-DAT = pd.DataFrame({"Dato": ["Área A", "Tiempo de concentración tc", "CN (AMC II)"] + [f"P24 T={T}" for T in T_DISENO],
-                    "Valor": [round(A_km2, 1), TC_H, round(CN2, 1)] + [round(PT24(T), 1) for T in T_DISENO],
-                    "Unidad": ["km²", "h", "—"] + ["mm"] * len(T_DISENO),
-                    "De dónde sale": ["paso 1 (límite de la cuenca)", "capítulo 1 (Kirpich)", "paso 3"] + ["paso 2 (Gumbel × 1,13)"] * len(T_DISENO)})
-display(DAT)
-''')
+md(DATOS_MD)
+code(DATOS_CODE)
 
 md(FORM_MD)
 code(FORM_CODE)

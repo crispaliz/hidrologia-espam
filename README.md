@@ -51,6 +51,20 @@ Los pasos 2 a 5 repiten, sin gráficos, los cálculos de los pasos anteriores (T
 cuaderno funciona solo; usa la misma `CUENCA`, `USAR_MI_CUENCA` y `RADIO_KM` en todos. Todo se calcula sobre la **cuenca de trabajo de la Unidad I**: con `USAR_MI_CUENCA = True` (valor por defecto) el cuaderno pide subir el `.gpkg` del paso 2 de la Práctica 1, y `CUENCA` es la cuenca oficial que la contiene. El paso 4 necesita tu
 tiempo de concentración del capítulo 1.
 
+### Unidad III · Modelación → Capítulo 3: modelo de crecidas en HEC-HMS
+
+La Práctica 3 se hace en **HEC-HMS** (gratuito, funciona sin internet). Dos cuadernos la acompañan: uno prepara todo
+lo que escribes en HEC-HMS y otro analiza lo que HEC-HMS te devuelve. Entre los dos viaja un libro de Excel,
+`HMS_<cuenca>_<estudiante>.xlsx`, que también es tu **registro de simulaciones**.
+
+| Cuaderno | Qué hace | Produce | Cuaderno |
+|---|---|---|---|
+| Insumos | Divide tu cuenca en subcuencas y tramos; calcula área, CN, Ia y retardo de cada subcuenca, Muskingum K y X, las tormentas de diseño de 10, 25 y 100 años, el intervalo de cálculo, el evento de calibración y los valores de sensibilidad; trae la guía paso a paso para HEC-HMS | Libro `HMS_….xlsx`, esquema del modelo, mapas para HEC-HMS (`mapa_hms_….zip`), `expediente_P3_insumos_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_insumos_hec_hms.ipynb) |
+| Análisis | Lee las simulaciones pegadas en el libro: HEC-HMS frente al hidrograma de la Unidad II, diseño y tránsito, calibración (NSE, RMSE, PBIAS) y sensibilidad | Figuras `P3r_…`, `expediente_P3_resultados_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_analisis_resultados_hec_hms.ipynb) |
+
+El cuaderno de insumos necesita el ZIP del paso 2 de la Práctica 1 (tu cuenca de trabajo). El de análisis se puede
+ejecutar después de cada paso: las hojas que aún estén vacías se saltan.
+
 ## El expediente de tu cuenca
 
 Cada práctica guarda sus resultados en un mismo formato (`capitulo, apartado, campo, valor, unidad, fuente`).

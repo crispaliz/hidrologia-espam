@@ -19,6 +19,10 @@ capítulo 3. Solo necesitas el libro `HMS_<cuenca>_<estudiante>.xlsx` que te dio
 
 Las hojas que sigan vacías se saltan: puedes ejecutar este cuaderno después de cada paso de la práctica.
 
+> **Formativa de la Unidad III (2 puntos).** Se entrega cuando ya corriste **todos** los pasos (1 a 6), **hasta el
+> domingo 27 de diciembre a las 23:59**, en el aula virtual: el libro `HMS_<cuenca>_<estudiante>.xlsx` con el Registro
+> completo y el ZIP que descarga el bloque 7 de este cuaderno. El registro de simulaciones es la evidencia de la TAC.
+
 | Bloque | Qué analiza | Paso | Apartado del capítulo 3 |
 |---|---|---|---|
 | 2 | Lectura de las simulaciones y revisión del Registro | Todos | Registro de simulaciones (TAC) |
@@ -275,8 +279,8 @@ compara día con día. Indicadores (Moriasi et al., 2007):
 | Sesgo | $PBIAS = 100\,\dfrac{\sum (Q_{obs} - Q_{sim})}{\sum Q_{obs}}$ | 0 % | ±25 % |
 | Error en el pico | $100\,(Q_{p,sim} - Q_{p,obs})/Q_{p,obs}$ | 0 % | ±20 % |
 
-**PBIAS positivo = el modelo subestima.** Calibra **un parámetro a la vez**: el CN mueve sobre todo el volumen y el
-pico; el retardo y K mueven el momento del pico y su forma; la recesión mueve la cola.
+**PBIAS positivo = el modelo subestima.** Calibra **un parámetro a la vez**, ajustando el **número de curva** y el
+**tiempo de retardo**: el CN mueve sobre todo el volumen y el pico; el retardo mueve el momento del pico y su forma.
 """)
 code(r'''
 QOBS = EV.set_index("fecha")["Q observado (m³/s)"]; POBS = EV.set_index("fecha")["P (mm)"]

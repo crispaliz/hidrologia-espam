@@ -728,7 +728,7 @@ REGISTRO = [
     ("P4_T25", "4", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Tormenta de 25 años (base de la sensibilidad)"),
     ("P4_T100", "4", "Semidistribuido", "Diseno_T100", "Control_Diseno", "Tormenta de 100 años"),
     ("P4_tramo_T25", "4", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Opcional: tabla del tramo R_Tramo1 (entrada y salida)"),
-    ("P5_evento_inicial", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", "Parámetros a priori (CN evento, K inicial)"),
+    ("P5_evento_inicial", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", "Parámetros a priori (CN evento, lag inicial)"),
     ("P5_calib_1", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
     ("P5_calib_2", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
     ("P5_calib_3", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
@@ -867,8 +867,8 @@ será mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
     **q0**, **Recession Constant** y **Threshold Type: Ratio To Peak** con el **Umbral**.
 23. En la unión `Salida`, pestaña *Options*: **Observed Flow: Q_observado**.
 24. Crea el Meteorologic Model `Evento` (Specified Hyetograph, pluviómetro `P_evento`) y corre `P5_evento_inicial`.
-25. Calibra **cambiando una cosa a la vez** (primero el CN, luego el lag, luego K) y corre `P5_calib_1`, `P5_calib_2`…
-    Anota en **Registro** qué cambiaste en cada una y marca con «sí» la calibración final. Cada corrida es evidencia de TAC.
+25. Calibra **cambiando una cosa a la vez**: primero el **CN** y luego el **lag** de las subcuencas. Corre `P5_calib_1`,
+    `P5_calib_2`… Anota en **Registro** qué cambiaste en cada una y marca con «sí» la calibración final. Cada corrida es evidencia de TAC.
 
 ### H · Sensibilidad (paso 6)
 26. Sobre una copia de `Semidistribuido`, cambia el CN de **todas** las subcuencas con los valores de la hoja **Sensibilidad**
@@ -876,5 +876,8 @@ será mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
     con el lag (`P6_Lag_menos20`, `P6_Lag_mas20`).
 
 Cuando termines, sube el libro al cuaderno **`P3_analisis_resultados_hec_hms.ipynb`**.
+
+**Formativa (2 puntos):** cuando hayas corrido los seis pasos, entrega en el aula virtual, **hasta el domingo 27 de
+diciembre a las 23:59**, este libro con el Registro completo y el ZIP del cuaderno de análisis.
 """)
 save(sys.argv[1] if len(sys.argv) > 1 else "P3_insumos_hec_hms.ipynb")

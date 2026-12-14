@@ -6,6 +6,7 @@ import os, sys, textwrap
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "unidad2"))
 from common import md, code, save, GUMBEL, CNB, CAUDAL
 
+
 md(r"""
 # Práctica 3 · Insumos del modelo de crecidas de tu cuenca en HEC-HMS
 ### Hidrología (1CIA-502) · Ingeniería Ambiental · ESPAM MFL · Unidad III (modelación)
@@ -15,25 +16,30 @@ HEC-HMS no calcula parámetros: **tú se los das**. Este cuaderno prepara y orde
 HEC-HMS para simular las crecidas de tu cuenca de trabajo (la misma de las Unidades I y II), y lo entrega en un
 libro de Excel que también es tu **registro de simulaciones**.
 
+**Cuándo se ejecuta:** una sola vez, en la **sesión 3.1**, antes de abrir HEC-HMS. El libro que descargas trae lo
+que necesitas para los **seis pasos** de la Práctica 3. En las sesiones siguientes solo abres el libro y sigues la
+**guía de HEC-HMS** del final de este cuaderno, que está ordenada por los mismos pasos.
+
 **Necesitas:** el ZIP (o el `.gpkg`) del paso 2 de la Práctica 1. Opcional: el expediente del capítulo 2, para
 comparar con lo que calculaste en la Unidad II.
 
-| Bloque | Qué hace | Para qué paso de la práctica |
-|---|---|---|
-| 0–3 | Librerías, configuración, datos y relieve de tu cuenca | — |
-| 4 | **División en subcuencas**, tramo y uniones | Paso 1: esquema del modelo |
-| 5 | Parámetros de cada **subcuenca**: área, CN, Ia y tiempo de retardo | Paso 2 |
-| 6 | Parámetros de cada **tramo**: Muskingum K, X y subtramos | Paso 4 |
-| 7 | **Esquema del modelo** con los nombres que usarás en HEC-HMS | Paso 1 |
-| 8 | **Tormentas de diseño** de 24 h para T = 10, 25 y 100 años | Pasos 2–4 |
-| 9 | **Especificaciones de control** e intervalo de cálculo | Pasos 3–5 |
-| 10 | **Evento de calibración**: lluvia y caudal diarios, humedad antecedente y flujo base | Paso 5 |
-| 11 | Valores para la **sensibilidad** (CN y retardo) | Paso 6 |
-| 12 | Hidrogramas de **referencia de la Unidad II** (triangular y tormenta de 24 h) | Paso 3 |
-| 13 | **Libro de Excel**, mapas para HEC-HMS y ZIP | Todos |
+## Los pasos de la Práctica 3, tal como están en el aula virtual
+| Sesión | Paso (aula virtual) | En este cuaderno | En HEC-HMS (guía del final) | Cuaderno de análisis |
+|---|---|---|---|---|
+| 3.1 | **Paso 1.** Esquema conceptual de la cuenca (subcuencas, tramos y punto de salida) y reconocimiento de HEC-HMS | Paso 1: subcuencas, tramos y esquema | Reconocer las piezas de HEC-HMS | — |
+| 3.1 | **Paso 2.** Configuración del proyecto de la cuenca con los parámetros del capítulo 2 | Paso 2: CN, Ia, retardo, tormentas y control | Proyecto, pluviómetros, modelo agregado, control | — |
+| 3.2 | **Paso 3.** Simulación de la tormenta de 25 años y contraste con el hidrograma triangular del capítulo 2 | Paso 3: hidrogramas del capítulo 2 | Correr `P3_T25_agregado` | Paso 3 |
+| 3.2 | **Paso 4.** Tránsito por el cauce principal en HEC-HMS y simulación de las tormentas de 10 y 100 años | Paso 4: Muskingum K, X y subtramos | Modelo semidistribuido; `P4_T10`, `P4_T100` y `P4_T25` (base del paso 6) | Paso 4 |
+| 3.3 | **Paso 5.** Calibración del modelo con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5: evento, humedad antecedente y flujo base | `P5_evento_inicial` y `P5_calib_1` a `P5_calib_4` | Paso 5 |
+| 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6: CN ±10 % y retardo ±20 % | `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Paso 6 |
+| 3.4 | Separación del flujo base en un hidrograma real de la cuenca y cierre del capítulo 3 | Hoja `Caudal_diario` del libro | — | Sesión 3.4 y cierre |
 
-Después del bloque 13 está la **guía paso a paso para HEC-HMS**. Los resultados de HEC-HMS se pegan en el mismo
-libro de Excel y se analizan con el cuaderno `P3_analisis_resultados_hec_hms.ipynb`.
+**Trabajo formativo (2 puntos), sesión 3.3:** con los seis pasos corridos, entrega en el aula virtual, hasta el
+**domingo 27 de diciembre de 2026 a las 23:59**, el libro `HMS_<cuenca>_<estudiante>.xlsx` con el registro de
+simulaciones completo y el ZIP del cuaderno de análisis.
+
+Los bloques **A a D** preparan tu cuenca (librerías, configuración, datos y relieve). Después, el cuaderno sigue
+el orden de los pasos 1 a 6 y termina con el libro de Excel y la guía de HEC-HMS.
 """)
 
 md(r"""
@@ -62,7 +68,7 @@ lluvia ──► PÉRDIDAS (número de curva) ──► lluvia efectiva ──�
 """)
 
 md(r"""
-## 0 · Instalar librerías
+## A · Instalar librerías
 Solo una vez por sesión (≈ 1 minuto).
 """)
 code(r'''
@@ -74,17 +80,17 @@ print("✅ Librerías listas")
 ''')
 
 md(r"""
-## 1 · CONFIGURACIÓN ✍️ (única celda que editas)
+## B · CONFIGURACIÓN ✍️ (única celda que editas)
 - **ESTUDIANTE, CUENCA, RADIO_KM:** los mismos de las Prácticas 1 y 2.
 - **CONFLUENCIAS:** cuántos afluentes grandes se separan como subcuencas propias. Con `1` el modelo tiene
   3 subcuencas (alta, afluente y baja), 1 tramo y 2 uniones: es lo recomendado. Con `2` o `3` el modelo crece.
 - **AFLUENTE_MIN_PCT:** un afluente solo se separa si drena al menos este porcentaje del área de tu cuenca. Además,
   la confluencia debe quedar a más del 15 % de la longitud del cauce desde la salida, para que haya un tramo que transitar.
-- **VELOCIDAD_ONDA_MS:** velocidad a la que viaja la crecida por el cauce (m/s). Da el Muskingum K inicial;
-  después lo ajustas en la calibración.
+- **VELOCIDAD_ONDA_MS:** velocidad a la que viaja la crecida por el cauce (m/s). Da el Muskingum K del tramo.
+  Es un valor fijo: en la calibración (paso 5) solo se ajustan el número de curva y el tiempo de retardo.
 - **X_MUSKINGUM:** 0,2 es el valor típico de un río natural (0 = embalse, 0,5 = no se aplana nada).
 - **EVENTO:** `None` elige la mayor crecida que pasa los controles de calidad; o escribe una fecha, como `"1998-02-10"`,
-  de la tabla de eventos candidatos del bloque 10.
+  de la tabla de eventos candidatos del paso 5.
 - **FUENTE_EVENTO:** `"auto"` usa el caudal medido por el INAMHI si hay estación en tu cuenca y, si ningún evento medido
   pasa los controles, el de GEOGloWS corregido. Con `"observado"` o `"geoglows"` fuerzas una de las dos.
 - **ESTACION_Q:** estación de caudal (None = la de la Práctica 1, paso 3).
@@ -101,7 +107,7 @@ AFLUENTE_MIN_PCT  = 10       # % mínimo del área de tu cuenca que debe drenar 
 VELOCIDAD_ONDA_MS = 2.0      # m/s, para el Muskingum K inicial
 X_MUSKINGUM       = 0.2
 
-EVENTO     = None            # None = la mayor crecida que pasa los controles; o "AAAA-MM-DD" de la tabla del bloque 10
+EVENTO     = None            # None = la mayor crecida que pasa los controles; o "AAAA-MM-DD" de la tabla del paso 5
 FUENTE_EVENTO = "auto"       # "auto" (medido si hay estación, si no GEOGloWS) · "observado" · "geoglows"
 ESTACION_Q = None
 
@@ -114,7 +120,7 @@ DATOS_REPO, DATOS_TAG = "crispaliz/datos-manabi", "v1"
 ''')
 
 md(r"""
-## 2 · Tu cuenca de trabajo y los datos del curso
+## C · Tu cuenca de trabajo y los datos del curso
 1. Al ejecutar, aparece un botón **Elegir archivos**: sube el **ZIP del paso 2 de la Práctica 1** (o solo el
    `cuenca_<cuenca>_<estudiante>.gpkg`). Si tienes el **expediente del capítulo 2** (`expediente_<cuenca>_<estudiante>.csv`
    o `expediente_P2p4_….csv`), súbelo en la misma ventana: se usa para comparar.
@@ -160,7 +166,7 @@ if not os.path.exists(R_DEM):
         with zipfile.ZipFile("insumos.zip") as z: z.extractall(BASE)
         os.remove("insumos.zip")
     except Exception as e:
-        raise SystemExit(f"❌ Falló la descarga ({e}). Revisa el nombre de la cuenca en la celda 1.")
+        raise SystemExit(f"❌ Falló la descarga ({e}). Revisa el nombre de la cuenca en el bloque B (configuración).")
 
 # Lluvia diaria y pesos de Thiessen (igual que en la Práctica 2)
 EST = pd.read_csv(f"{DATOS}/precipitacion/estaciones_lluvia_diaria.csv")
@@ -192,7 +198,7 @@ if CAP2 is None: print("ℹ️  Sin expediente del capítulo 2: no se hará la c
 ''')
 
 md(r"""
-## 3 · Relieve y dirección de flujo (igual que en la Práctica 1)
+## D · Relieve y dirección de flujo (igual que en la Práctica 1)
 Se repite el acondicionamiento del MDE de la Práctica 1 (quemado del cauce, relleno de depresiones y D8) para
 recuperar la red de drenaje **dentro de tu cuenca**. El área debe coincidir con la de tu `.gpkg`.
 """)
@@ -243,7 +249,19 @@ if abs(A_dem / A_gpkg - 1) > 0.05:
 ''')
 
 md(r"""
-## 4 · División en subcuencas, tramo y uniones (paso 1 de la práctica)
+---
+# Paso 1 · Esquema conceptual de la cuenca · Sesión 3.1
+> **Aula virtual:** *Práctica 3. Paso 1: esquema conceptual de la cuenca (subcuencas, tramos y punto de salida) y reconocimiento de HEC-HMS.*
+
+| Dónde | Qué haces |
+|---|---|
+| Este cuaderno | 1A subcuencas, uniones y punto de salida · 1B tramos · 1C esquema del modelo |
+| HEC-HMS | Paso 1 de la guía: reconocer las piezas del programa y copiar el esquema |
+| Cuaderno de análisis | — |
+""")
+
+md(r"""
+## 1A · Subcuencas, uniones y punto de salida
 Un modelo **agregado** trata toda la cuenca como un solo embudo. Un modelo **semidistribuido** la divide en
 subcuencas unidas por tramos de río: así el modelo «sabe» que la lluvia de la parte alta tarda más en llegar.
 
@@ -368,7 +386,75 @@ display(SUBC[["nombre", "area_km2"]].assign(pct=lambda d: 100 * d.area_km2 / d.a
 ''')
 
 md(r"""
-## 5 · Parámetros de las subcuencas (paso 2)
+## 1B · Tramos del cauce principal
+Un tramo (*Reach*) es el pedazo del cauce principal que va de una unión a la siguiente. Aquí se mide su **longitud**
+y su **pendiente**. También se calcula su **K inicial de Muskingum** ($K = L/v$, con $v$ = `VELOCIDAD_ONDA_MS`):
+el método se explica en el paso 4, que es donde lo usarás.
+""")
+
+code(r'''
+filas = []
+for n, celdas, g in TRAMOS:
+    L = sum(PASO[p] for p in celdas[:-1]); z0, z1 = float(Z[celdas[0]]), float(Z[celdas[-1]])
+    filas.append((n, ABAJO[n], L / 1000, z0, z1, max((z0 - z1) / L, 1e-4), L / VELOCIDAD_ONDA_MS / 3600, X_MUSKINGUM))
+TRAM = pd.DataFrame(filas, columns=["Tramo", "Aguas abajo", "L (km)", "Cota inicio (m)", "Cota fin (m)", "S (m/m)", "Muskingum K (h)", "Muskingum X"])
+if len(TRAM): display(TRAM.round({"L (km)": 2, "Cota inicio (m)": 0, "Cota fin (m)": 0, "S (m/m)": 4, "Muskingum K (h)": 2}))
+else: print("⚠️  El modelo no tiene tramos (CONFLUENCIAS = 0): no podrás hacer el paso 4. Pon CONFLUENCIAS = 1.")
+''')
+
+md(r"""
+## 1C · Esquema del modelo (producto del paso 1)
+Este es el dibujo que vas a reproducir en HEC-HMS. Cópialo también a mano en tu cuaderno: **cada flecha es un
+«Downstream»** que tendrás que elegir en el editor de cada elemento. El CN y el retardo de cada subcuenca se
+calculan en el paso 2.
+""")
+code(r'''
+from matplotlib.patches import FancyBboxPatch, Circle
+POS = {}; yj = 0
+nodos_j = [n for n, _ in UNIONES]
+for idx, j in enumerate(nodos_j):                      # uniones en una columna, de arriba (aguas arriba) a abajo
+    POS[j] = (0, -idx * 3)
+for n in SUBC.nombre:
+    j = ABAJO[n]; x0, y0 = POS[j]
+    lado = -1 if (n.startswith("W_Alta") or n.startswith("W_Intermedia") or n in ("W_Baja", "W_Cuenca")) else 1
+    POS[n] = (lado * 3.2, y0 + (0.9 if n.startswith("W_Alta") or n.startswith("W_Intermedia") else 0))
+fig, ax = plt.subplots(figsize=(8.5, 2.6 + 2.4 * len(nodos_j)))
+for k, (n, _, _) in enumerate(TRAMOS):
+    (xa, ya), (xb, yb) = POS[f"J_Union{k + 1}"], POS[ABAJO[n]]
+    ax.annotate("", (xb, yb + 0.35), (xa, ya - 0.35), arrowprops=dict(arrowstyle="-|>", lw=3, color="#0B3C5D"))
+    r_ = TRAM.set_index("Tramo").loc[n]
+    ax.text(xa + 0.25, (ya + yb) / 2, f"{n}\nL = {r_['L (km)']:.1f} km · S = {r_['S (m/m)']:.4f} m/m", fontsize=9, va="center", color="#0B3C5D")
+for n in SUBC.nombre:
+    (x, y), (xj, yj) = POS[n], POS[ABAJO[n]]
+    r_ = SUBC.set_index("nombre").loc[n]
+    ax.add_patch(FancyBboxPatch((x - 1.35, y - 0.55), 2.7, 1.1, boxstyle="round,pad=0.05", fc=COLORES[n], ec="k"))
+    ax.text(x, y, f"{n}\n{r_['area_km2']:.0f} km²", ha="center", va="center", fontsize=9)
+    ax.annotate("", (xj + (0.4 if x > xj else -0.4), yj), (x + (-1.4 if x > xj else 1.4), y), arrowprops=dict(arrowstyle="-|>", lw=1.5))
+for j in nodos_j:
+    x, y = POS[j]; ax.add_patch(Circle((x, y), 0.38, fc="crimson" if j != "Salida" else "#12263A", ec="k", zorder=3))
+    ax.text(x, y - 0.65, j, ha="center", va="top", fontsize=9, fontweight="bold")
+ax.set_xlim(-5, 6.5); ax.set_ylim(-3 * (len(nodos_j) - 1) - 1.6, 2.0); ax.set_aspect("equal"); ax.axis("off")
+ax.set_title(f"Esquema del modelo en HEC-HMS · {CUENCA} · {len(SUBC)} subcuencas, {len(TRAMOS)} tramo(s)", fontweight="bold")
+plt.tight_layout(); plt.savefig("salidas/P3_02_esquema_modelo.png", dpi=150); plt.show()
+ELEM = pd.DataFrame([("Subbasin", n, ABAJO[n]) for n in SUBC.nombre] + [("Reach", n, ABAJO[n]) for n, _, _ in TRAMOS]
+                    + [("Junction", n, ABAJO[n]) for n in nodos_j], columns=["Tipo en HEC-HMS", "Nombre", "Downstream (aguas abajo)"])
+ELEM
+''')
+
+md(r"""
+---
+# Paso 2 · Configuración del proyecto con los parámetros del capítulo 2 · Sesión 3.1
+> **Aula virtual:** *Práctica 3. Paso 2: configuración del proyecto de la cuenca con los parámetros del capítulo 2.*
+
+| Dónde | Qué haces |
+|---|---|
+| Este cuaderno | 2A área, CN, Ia y retardo de cada subcuenca · 2B tormentas de diseño · 2C control e intervalo de cálculo |
+| HEC-HMS | Paso 2 de la guía: proyecto, pluviómetros, modelo agregado, modelos meteorológicos y control |
+| Cuaderno de análisis | — |
+""")
+
+md(r"""
+## 2A · Parámetros de las subcuencas (los métodos del capítulo 2)
 Para cada subcuenca, con los **mismos métodos de la Unidad II**:
 
 | Parámetro de HEC-HMS | Cómo se obtiene |
@@ -407,72 +493,13 @@ AGR = pd.DataFrame([("W_Cuenca", A_dem, "Salida", CN_AG, 0.2 * (25400 / CN_AG - 
 TC_H = TC_MIN / 60
 print("MODELO SEMIDISTRIBUIDO (pasos 4 a 6)")
 display(SUB.round({"Área (km²)": 1, "CN": 1, "Ia (mm)": 1, "L recorrido (km)": 2, "Cota cabecera (m)": 0, "Cota salida (m)": 0, "S (m/m)": 4, "tc (min)": 0, "Lag (min)": 0}))
-print("MODELO AGREGADO (paso 3): toda la cuenca como una sola subcuenca")
+print("MODELO AGREGADO (pasos 2 y 3): toda la cuenca como una sola subcuenca")
 display(AGR.round({"Área (km²)": 1, "CN": 1, "Ia (mm)": 1, "L recorrido (km)": 2, "Cota cabecera (m)": 0, "Cota salida (m)": 0, "S (m/m)": 4, "tc (min)": 0, "Lag (min)": 0}))
 print(f"tc de la cuenca completa = {TC_H:.2f} h · CN ponderado = {CN_AG:.1f} (AMC II) · área = {A_dem:.1f} km²")
 ''')
 
 md(r"""
-## 6 · Parámetros de los tramos: Muskingum (paso 4)
-El método de **Muskingum** guarda agua en el tramo como un embalse alargado:
-
-- **K (h):** tiempo que tarda la crecida en recorrer el tramo. Valor inicial: $K = L / v$, con $v$ = `VELOCIDAD_ONDA_MS`.
-- **X:** cuánto pesa el caudal de entrada frente al de salida (0,2 en ríos naturales).
-- **Subtramos:** HEC-HMS divide el tramo para que cada parte se recorra en un intervalo de cálculo
-  (n ≈ K/Δt). Se fija en el bloque 9, junto con Δt.
-
-**Ejemplo a mano.** Tramo de 18 km con v = 2 m/s: K = 18 000 / 2 / 3 600 = **2,5 h**. Con Δt = 30 min: n = 2,5 / 0,5 = **5 subtramos**.
-""")
-code(r'''
-filas = []
-for n, celdas, g in TRAMOS:
-    L = sum(PASO[p] for p in celdas[:-1]); z0, z1 = float(Z[celdas[0]]), float(Z[celdas[-1]])
-    filas.append((n, ABAJO[n], L / 1000, z0, z1, max((z0 - z1) / L, 1e-4), L / VELOCIDAD_ONDA_MS / 3600, X_MUSKINGUM))
-TRAM = pd.DataFrame(filas, columns=["Tramo", "Aguas abajo", "L (km)", "Cota inicio (m)", "Cota fin (m)", "S (m/m)", "Muskingum K (h)", "Muskingum X"])
-if len(TRAM): display(TRAM.round({"L (km)": 2, "Cota inicio (m)": 0, "Cota fin (m)": 0, "S (m/m)": 4, "Muskingum K (h)": 2}))
-else: print("⚠️  El modelo no tiene tramos (CONFLUENCIAS = 0): no podrás hacer el paso 4. Pon CONFLUENCIAS = 1.")
-''')
-
-md(r"""
-## 7 · Esquema del modelo (producto del paso 1)
-Este es el dibujo que vas a reproducir en HEC-HMS. Cópialo también a mano en tu cuaderno: **cada flecha es un
-«Downstream»** que tendrás que elegir en el editor de cada elemento.
-""")
-code(r'''
-from matplotlib.patches import FancyBboxPatch, Circle
-POS = {}; yj = 0
-nodos_j = [n for n, _ in UNIONES]
-for idx, j in enumerate(nodos_j):                      # uniones en una columna, de arriba (aguas arriba) a abajo
-    POS[j] = (0, -idx * 3)
-for n in SUBC.nombre:
-    j = ABAJO[n]; x0, y0 = POS[j]
-    lado = -1 if (n.startswith("W_Alta") or n.startswith("W_Intermedia") or n in ("W_Baja", "W_Cuenca")) else 1
-    POS[n] = (lado * 3.2, y0 + (0.9 if n.startswith("W_Alta") or n.startswith("W_Intermedia") else 0))
-fig, ax = plt.subplots(figsize=(8.5, 2.6 + 2.4 * len(nodos_j)))
-for k, (n, _, _) in enumerate(TRAMOS):
-    (xa, ya), (xb, yb) = POS[f"J_Union{k + 1}"], POS[ABAJO[n]]
-    ax.annotate("", (xb, yb + 0.35), (xa, ya - 0.35), arrowprops=dict(arrowstyle="-|>", lw=3, color="#0B3C5D"))
-    r_ = TRAM.set_index("Tramo").loc[n]
-    ax.text(xa + 0.25, (ya + yb) / 2, f"{n}\nL = {r_['L (km)']:.1f} km · K = {r_['Muskingum K (h)']:.2f} h · X = {r_['Muskingum X']:.1f}", fontsize=9, va="center", color="#0B3C5D")
-for n in SUBC.nombre:
-    (x, y), (xj, yj) = POS[n], POS[ABAJO[n]]
-    r_ = SUB.set_index("Subcuenca").loc[n]
-    ax.add_patch(FancyBboxPatch((x - 1.35, y - 0.55), 2.7, 1.1, boxstyle="round,pad=0.05", fc=COLORES[n], ec="k"))
-    ax.text(x, y, f"{n}\n{r_['Área (km²)']:.0f} km² · CN {r_['CN']:.0f} · lag {r_['Lag (min)']:.0f} min", ha="center", va="center", fontsize=8.5)
-    ax.annotate("", (xj + (0.4 if x > xj else -0.4), yj), (x + (-1.4 if x > xj else 1.4), y), arrowprops=dict(arrowstyle="-|>", lw=1.5))
-for j in nodos_j:
-    x, y = POS[j]; ax.add_patch(Circle((x, y), 0.38, fc="crimson" if j != "Salida" else "#12263A", ec="k", zorder=3))
-    ax.text(x, y - 0.65, j, ha="center", va="top", fontsize=9, fontweight="bold")
-ax.set_xlim(-5, 6.5); ax.set_ylim(-3 * (len(nodos_j) - 1) - 1.6, 2.0); ax.set_aspect("equal"); ax.axis("off")
-ax.set_title(f"Esquema del modelo en HEC-HMS · {CUENCA} · {len(SUBC)} subcuencas, {len(TRAMOS)} tramo(s)", fontweight="bold")
-plt.tight_layout(); plt.savefig("salidas/P3_02_esquema_modelo.png", dpi=150); plt.show()
-ELEM = pd.DataFrame([("Subbasin", n, ABAJO[n]) for n in SUBC.nombre] + [("Reach", n, ABAJO[n]) for n, _, _ in TRAMOS]
-                    + [("Junction", n, ABAJO[n]) for n in nodos_j], columns=["Tipo en HEC-HMS", "Nombre", "Downstream (aguas abajo)"])
-ELEM
-''')
-
-md(r"""
-## 8 · Tormentas de diseño de 24 horas (pasos 2 a 4)
+## 2B · Tormentas de diseño de 24 horas (se usan en los pasos 3, 4 y 6)
 Las mismas de la Práctica 2: Gumbel sobre las máximas diarias de la lluvia media de la cuenca (1995–2014),
 factor 1,13 para pasar de lluvia diaria a 24 h, curva de Dyck–Peschke y **bloques alternos** de 1 hora
 (el bloque más intenso en la hora 12). En HEC-HMS cada tormenta es un **pluviómetro** (*Precipitation Gage*)
@@ -495,7 +522,7 @@ HIET.round(2)
 ''')
 
 md(r"""
-## 9 · Especificaciones de control e intervalo de cálculo
+## 2C · Especificaciones de control e intervalo de cálculo
 - **Intervalo de cálculo Δt:** el hidrograma unitario SCS necesita $\Delta t \le 0{,}29\,t_{lag}$ (manual técnico de
   HEC-HMS). Se usa el mayor intervalo de HEC-HMS que cumple con la subcuenca más rápida.
 - **Muskingum:** con n subtramos, cada uno con $K/n$, se debe cumplir $2\,(K/n)\,X \le \Delta t \le 2\,(K/n)(1 - X)$.
@@ -523,7 +550,126 @@ if len(TRAM): display(TRAM[["Tramo", "Muskingum K (h)", "Muskingum X", "Subtramo
 ''')
 
 md(r"""
-## 10 · Evento de calibración (paso 5)
+---
+# Paso 3 · Tormenta de 25 años frente al hidrograma triangular del capítulo 2 · Sesión 3.2
+> **Aula virtual:** *Práctica 3. Paso 3: simulación de la tormenta de 25 años y contraste con el hidrograma triangular del capítulo 2.*
+
+| Dónde | Qué haces |
+|---|---|
+| Este cuaderno | 3A recalcula tu triangular y tu tormenta de 24 h del capítulo 2 (hoja Referencia_U2) |
+| HEC-HMS | Paso 3 de la guía: correr `P3_T25_agregado` y pegar la tabla |
+| Cuaderno de análisis | Paso 3: la figura de los tres hidrogramas |
+""")
+
+md(r"""
+## 3A · Hidrogramas de referencia del capítulo 2
+Con el área, el CN y el tc de la cuenca completa se recalculan los dos hidrogramas de la Práctica 2, paso 4:
+el **triangular a mano** (un bloque de lluvia de duración $d_e = 2\sqrt{t_c}$) y el de la **tormenta de 24 h** por
+convolución con un hidrograma unitario triangular de 1 h. En el paso 3 los comparas con el de HEC-HMS.
+""")
+code(r'''
+de = 2 * np.sqrt(TC_H); tr = 0.6 * TC_H; tp = de / 2 + tr; tb = 2.67 * tp
+S_ = 25400 / CN_AG - 254
+def Pe(P, CN, lam=0.2):
+    S = 25400 / CN - 254; Ia = lam * S; P = np.asarray(P, float)
+    return np.where(P > Ia, (P - Ia) ** 2 / (P - Ia + S), 0.0)
+REFS = []; CONV = {}
+tp1 = 0.5 + tr; tb1 = 2.67 * tp1; qp1 = 0.208 * A_dem / tp1
+HU = np.interp(np.arange(0, np.ceil(tb1) + 1), [0, tp1, tb1], [0, qp1, 0])
+for T in T_DISENO:
+    pe = float(Pe(P_D(de, T), CN_AG)); qp = 0.208 * A_dem * pe / tp
+    pe_h = np.diff(np.r_[0, Pe(hietograma(T).cumsum().values, CN_AG)]); CONV[T] = np.convolve(pe_h, HU)
+    REFS.append((T, PT24(T), pe, qp, tp, CONV[T].max(), float(np.argmax(CONV[T]))))
+REF_U2 = pd.DataFrame(REFS, columns=["T (años)", "P24 (mm)", "Pe triangular (mm)", "Qp triangular (m³/s)", "tp triangular (h)",
+                                  "Qp tormenta 24 h (m³/s)", "Hora del pico 24 h"])
+display(REF_U2.round(1))
+HREF = pd.DataFrame({f"Q24h_T{T} (m³/s)": CONV[T] for T in T_DISENO}); HREF.index.name = "hora"
+for T in T_DISENO:
+    q = REF_U2.set_index("T (años)").loc[T, "Qp triangular (m³/s)"]; t0 = 12 - de / 2
+    HREF[f"Qtri_T{T} (m³/s)"] = np.interp(HREF.index, [t0, t0 + tp, t0 + tb], [0, q, 0], left=0, right=0)
+if CAP2 is not None:
+    def v2(txt):
+        m = CAP2[CAP2.campo.str.contains(txt, regex=False)]
+        try: return float(str(m.valor.iloc[0]).replace(",", ".")) if len(m) else np.nan
+        except ValueError: return np.nan
+    COMP = pd.DataFrame([("Área (km²)", v2("Área A"), A_dem), ("CN (AMC II)", v2("CN (AMC II)"), CN_AG),
+                         ("tc (h)", v2("Tiempo de concentración tc"), TC_H), ("Qp triangular T=25 (m³/s)", v2("Qp triangular T=25"),
+                          REF_U2.set_index("T (años)").loc[25, "Qp triangular (m³/s)"] if 25 in T_DISENO else np.nan)],
+                        columns=["Dato", "Capítulo 2", "Este cuaderno"])
+    COMP["Diferencia (%)"] = 100 * (COMP["Este cuaderno"] / COMP["Capítulo 2"] - 1)
+    print("Comparación con tu capítulo 2 (deben parecerse; si difieren más de 10 %, explica por qué):"); display(COMP.round(2))
+''')
+
+md(r"""
+---
+# Paso 4 · Tránsito por el cauce principal y tormentas de 10 y 100 años · Sesión 3.2
+> **Aula virtual:** *Práctica 3. Paso 4: tránsito por el cauce principal en HEC-HMS y simulación de las tormentas de 10 y 100 años.*
+
+| Dónde | Qué haces |
+|---|---|
+| Este cuaderno | 4A Muskingum: K, X y subtramos de cada tramo (hoja Tramos) |
+| HEC-HMS | Paso 4 de la guía: modelo semidistribuido; `P4_T10`, `P4_T25`, `P4_T100` y `P4_tramo_T25` |
+| Cuaderno de análisis | Paso 4: hidrogramas de diseño y atenuación en el tramo |
+""")
+
+md(r"""
+## 4A · Muskingum: K, X y subtramos
+El método de **Muskingum** guarda agua en el tramo como un embalse alargado:
+
+- **K (h):** tiempo que tarda la crecida en recorrer el tramo. Valor inicial: $K = L / v$, con $v$ = `VELOCIDAD_ONDA_MS`.
+- **X:** cuánto pesa el caudal de entrada frente al de salida (0,2 en ríos naturales).
+- **Subtramos:** HEC-HMS divide el tramo para que cada parte se recorra en un intervalo de cálculo
+  (n ≈ K/Δt). Se fijó en el paso 2 (bloque 2C), junto con Δt, para que el cálculo sea estable.
+
+**Ejemplo a mano (subtramos).** Tramo de 18 km con v = 2 m/s: K = 18 000 / 2 / 3 600 = **2,5 h**. Con Δt = 30 min:
+n = 2,5 / 0,5 = **5 subtramos**.
+
+**Tránsito corto resuelto a mano (sesión 3.2).** La salida del tramo en cada intervalo es
+$O_t = C_0\,I_t + C_1\,I_{t-1} + C_2\,O_{t-1}$, con
+
+$$C_0 = \frac{\Delta t - 2KX}{2K(1-X) + \Delta t}, \qquad C_1 = \frac{\Delta t + 2KX}{2K(1-X) + \Delta t}, \qquad C_2 = \frac{2K(1-X) - \Delta t}{2K(1-X) + \Delta t}$$
+
+Con K = 2,5 h, X = 0,2 y Δt = 1 h (un solo tramo): denominador = 2 · 2,5 · 0,8 + 1 = 5; C0 = (1 − 1)/5 = **0**,
+C1 = (1 + 1)/5 = **0,4**, C2 = (4 − 1)/5 = **0,6** (suman 1). Se cumple 2KX = 1 h ≤ Δt = 1 h ≤ 2K(1 − X) = 4 h.
+
+| t (h) | Entrada I (m³/s) | Salida O (m³/s) | Cálculo |
+|---|---|---|---|
+| 0 | 10 | 10,0 | al inicio O = I |
+| 1 | 30 | 10,0 | 0 · 30 + 0,4 · 10 + 0,6 · 10 |
+| 2 | 70 | 18,0 | 0 · 70 + 0,4 · 30 + 0,6 · 10 |
+| 3 | 50 | 38,8 | 0 · 50 + 0,4 · 70 + 0,6 · 18,0 |
+| 4 | 30 | 43,3 | 0 · 30 + 0,4 · 50 + 0,6 · 38,8 |
+| 5 | 20 | 38,0 | 0 · 20 + 0,4 · 30 + 0,6 · 43,3 |
+
+El pico entra con 70 m³/s a la hora 2 y sale con 43,3 m³/s a la hora 4: el tramo lo **atenúa** 38 % y lo **retrasa** 2 h.
+Es lo mismo que hace HEC-HMS en tu tramo, con tu K, tu X y tus subtramos.
+""")
+
+code(r'''
+if len(TRAM):
+    print(f"Intervalo de cálculo Δt = {DT} min (bloque 2C)")
+    display(TRAM[["Tramo", "Aguas abajo", "L (km)", "S (m/m)", "Muskingum K (h)", "Muskingum X", "Subtramos", "Estable con Δt"]].round(4))
+    for _, r in TRAM.iterrows():
+        print(f"{r.Tramo}: K = {r['L (km)']:.2f} km ÷ {VELOCIDAD_ONDA_MS} m/s = {r['Muskingum K (h)']:.2f} h → "
+              f"{r.Subtramos} subtramos de {r['Muskingum K (h)'] * 60 / r.Subtramos:.0f} min cada uno (Δt = {DT} min)")
+else:
+    print("⚠️  El modelo no tiene tramos (CONFLUENCIAS = 0): no podrás hacer el paso 4. Pon CONFLUENCIAS = 1.")
+''')
+
+md(r"""
+---
+# Paso 5 · Calibración con un evento observado o provisto · Sesión 3.3
+> **Aula virtual:** *Práctica 3. Paso 5: calibración del modelo con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo.*
+
+| Dónde | Qué haces |
+|---|---|
+| Este cuaderno | 5A evento real: lluvia y caudal diarios, humedad antecedente, CN del evento y flujo base (hoja Evento) |
+| HEC-HMS | Paso 5 de la guía: `P5_evento_inicial` y `P5_calib_1` a `P5_calib_4`, cambiando solo el CN y el retardo |
+| Cuaderno de análisis | Paso 5: NSE, RMSE, PBIAS y error en el pico |
+""")
+
+md(r"""
+## 5A · Evento de calibración
 Para calibrar se necesita una crecida **real**: lluvia y caudal del mismo evento.
 
 - **Caudal:** si hay una estación del INAMHI con caudales medidos (1993–2013) **dentro de tu cuenca**, se usa
@@ -632,7 +778,19 @@ EV.round(2)
 ''').replace("@@CAUDAL@@", textwrap.indent(CAUDAL.strip("\n"), "    ")))
 
 md(r"""
-## 11 · Valores para la sensibilidad (paso 6)
+---
+# Paso 6 · Sensibilidad del caudal pico de 25 años · Sesión 3.3
+> **Aula virtual:** *Práctica 3. Paso 6: sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo.*
+
+| Dónde | Qué haces |
+|---|---|
+| Este cuaderno | 6A valores del CN ±10 % y del retardo ±20 % (hoja Sensibilidad) |
+| HEC-HMS | Paso 6 de la guía: `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` |
+| Cuaderno de análisis | Paso 6: índice de sensibilidad y gráfico de tornado |
+""")
+
+md(r"""
+## 6A · Valores para la sensibilidad
 Se cambia **un parámetro a la vez** en el modelo semidistribuido con la tormenta de 25 años: el CN ±10 % (máximo 98)
 y el retardo ±20 %. Así sabrás cuál de los dos manda en el caudal pico de tu cuenca.
 """)
@@ -645,51 +803,13 @@ SENS.round(1)
 ''')
 
 md(r"""
-## 12 · Referencia de la Unidad II (para el paso 3)
-Con el área, el CN y el tc de la cuenca completa se recalculan los dos hidrogramas de la Práctica 2, paso 4:
-el **triangular a mano** (un bloque de lluvia de duración $d_e = 2\sqrt{t_c}$) y el de la **tormenta de 24 h** por
-convolución con un hidrograma unitario triangular de 1 h. En el paso 3 los comparas con el de HEC-HMS.
-""")
-code(r'''
-de = 2 * np.sqrt(TC_H); tr = 0.6 * TC_H; tp = de / 2 + tr; tb = 2.67 * tp
-S_ = 25400 / CN_AG - 254
-def Pe(P, CN, lam=0.2):
-    S = 25400 / CN - 254; Ia = lam * S; P = np.asarray(P, float)
-    return np.where(P > Ia, (P - Ia) ** 2 / (P - Ia + S), 0.0)
-REFS = []; CONV = {}
-tp1 = 0.5 + tr; tb1 = 2.67 * tp1; qp1 = 0.208 * A_dem / tp1
-HU = np.interp(np.arange(0, np.ceil(tb1) + 1), [0, tp1, tb1], [0, qp1, 0])
-for T in T_DISENO:
-    pe = float(Pe(P_D(de, T), CN_AG)); qp = 0.208 * A_dem * pe / tp
-    pe_h = np.diff(np.r_[0, Pe(hietograma(T).cumsum().values, CN_AG)]); CONV[T] = np.convolve(pe_h, HU)
-    REFS.append((T, PT24(T), pe, qp, tp, CONV[T].max(), float(np.argmax(CONV[T]))))
-REF = pd.DataFrame(REFS, columns=["T (años)", "P24 (mm)", "Pe triangular (mm)", "Qp triangular (m³/s)", "tp triangular (h)",
-                                  "Qp tormenta 24 h (m³/s)", "Hora del pico 24 h"])
-display(REF.round(1))
-HREF = pd.DataFrame({f"Q24h_T{T} (m³/s)": CONV[T] for T in T_DISENO}); HREF.index.name = "hora"
-for T in T_DISENO:
-    q = REF.set_index("T (años)").loc[T, "Qp triangular (m³/s)"]; t0 = 12 - de / 2
-    HREF[f"Qtri_T{T} (m³/s)"] = np.interp(HREF.index, [t0, t0 + tp, t0 + tb], [0, q, 0], left=0, right=0)
-if CAP2 is not None:
-    def v2(txt):
-        m = CAP2[CAP2.campo.str.contains(txt, regex=False)]
-        try: return float(str(m.valor.iloc[0]).replace(",", ".")) if len(m) else np.nan
-        except ValueError: return np.nan
-    COMP = pd.DataFrame([("Área (km²)", v2("Área A"), A_dem), ("CN (AMC II)", v2("CN (AMC II)"), CN_AG),
-                         ("tc (h)", v2("Tiempo de concentración tc"), TC_H), ("Qp triangular T=25 (m³/s)", v2("Qp triangular T=25"),
-                          REF.set_index("T (años)").loc[25, "Qp triangular (m³/s)"] if 25 in T_DISENO else np.nan)],
-                        columns=["Dato", "Capítulo 2", "Este cuaderno"])
-    COMP["Diferencia (%)"] = 100 * (COMP["Este cuaderno"] / COMP["Capítulo 2"] - 1)
-    print("Comparación con tu capítulo 2 (deben parecerse; si difieren más de 10 %, explica por qué):"); display(COMP.round(2))
-''')
-
-md(r"""
-## 13 · Libro de Excel, mapas para HEC-HMS y ZIP
+---
+# Libro de Excel, mapas para HEC-HMS y ZIP (todos los pasos)
 Se descarga un ZIP con:
 
 | Archivo | Qué contiene |
 |---|---|
-| `HMS_<cuenca>_<estudiante>.xlsx` | **Todos los valores para HEC-HMS** (una hoja por pieza), la hoja **Registro** y las hojas donde pegarás los resultados |
+| `HMS_<cuenca>_<estudiante>.xlsx` | **Todos los valores para HEC-HMS** (una hoja por pieza), la hoja **Registro**, las hojas donde pegarás los resultados y la hoja **Caudal_diario** (sesión 3.4) |
 | `mapa_hms_<cuenca>.zip` | Subcuencas, tramos, uniones y cauce en *shapefile* (UTM 17S), para usarlos como mapa de fondo en HEC-HMS |
 | `modelo_<cuenca>_<estudiante>.gpkg` | Lo mismo en GeoPackage, para QGIS |
 | `P3_0*.png` | Mapa de subcuencas, esquema del modelo, hietogramas y evento |
@@ -704,49 +824,52 @@ _t = [INICIO + pd.Timedelta(hours=k) for k in range(1, DIAS * 24 + 1)]
 HIET_HMS = pd.DataFrame({"Fecha HEC-HMS": [hms(t - pd.Timedelta(minutes=1)) for t in _t],
                          "Hora (fin del intervalo)": [f"{(t - pd.Timedelta(minutes=1)).hour + 1:02d}:00" for t in _t]})
 for T in T_DISENO: HIET_HMS[f"T{T}"] = np.r_[HIET[f"T{T}"].values, np.zeros(DIAS * 24 - 24)]
-GUIA = pd.DataFrame({"Paso": [
-    "1. Proyecto: File → New. Nombre P3_" + CUENCA + ", unidades Metric.",
-    "2. Series: Components → Create Component → Time-Series Data → Precipitation Gages. Crea P_T10, P_T25, P_T100 (1 Hour, misma ventana que Control_Diseno) y P_evento (1 Day, misma ventana que Control_Evento); y en Discharge Gages, Q_observado (1 Day). Copia los valores de las hojas Lluvia_diseno y Evento.",
-    "3. Modelo de cuenca Agregado: una subcuenca W_Cuenca y la unión Salida (hoja Subcuencas, fila AGREGADO).",
-    "4. Modelo de cuenca Semidistribuido: dibuja los elementos de la hoja Elementos y escribe los valores de las hojas Subcuencas y Tramos.",
-    "5. Modelos meteorológicos Diseno_T10, Diseno_T25, Diseno_T100 y Evento: método Specified Hyetograph; asigna a cada subcuenca su pluviómetro.",
-    "6. Especificaciones de control: hoja Control.",
-    "7. Simulaciones: Compute → Create Compute → Simulation Run, con los nombres de la hoja Registro.",
-    "8. Resultados: en la unión Salida, Time-Series Table → selecciona la tabla → Ctrl+C → pega en la celda A1 de la hoja con el nombre de la simulación.",
-    "9. Llena las columnas amarillas de la hoja Registro (pico, hora del pico y volumen del Summary de HEC-HMS) y qué cambiaste.",
-    "10. Sube este libro al cuaderno P3_analisis_resultados_hec_hms.ipynb."]})
+GUIA = pd.DataFrame({"Sesión": ["3.1", "3.1", "3.1", "3.2", "3.2", "3.3", "3.3", "3.3", "3.4"], "Paso": [
+    "Paso 1. Abre HEC-HMS y reconoce sus piezas (Basin Model, Meteorologic Model, Control Specifications, Time-Series Data). Copia a mano el esquema de la hoja Elementos.",
+    "Paso 2. File → New (P3_" + CUENCA + ", Metric). Pluviómetros P_T10, P_T25 y P_T100 (hoja Lluvia_diseno). Basin Model Agregado con W_Cuenca (hoja Subcuencas, fila AGREGADO).",
+    "Paso 2. Meteorologic Models Diseno_T10, Diseno_T25 y Diseno_T100 (Specified Hyetograph) y Control Specifications Control_Diseno (hoja Control).",
+    "Paso 3. Simulation Run P3_T25_agregado. Pega la tabla de la unión Salida en la hoja P3_T25_agregado y llena el Registro.",
+    "Paso 4. Basin Model Semidistribuido (hojas Elementos, Subcuencas y Tramos). Corre P4_T10, P4_T25 y P4_T100; opcional P4_tramo_T25.",
+    "Paso 5. Pluviómetro P_evento, caudal Q_observado (hoja Evento), Control_Evento y Basin Model Semidistribuido_Evento con flujo base.",
+    "Paso 5. Corre P5_evento_inicial y calibra P5_calib_1 a P5_calib_4 cambiando solo el CN y el lag. Marca con «sí» la final en el Registro.",
+    "Paso 6. Con Diseno_T25: P6_CN_menos10, P6_CN_mas10, P6_Lag_menos20 y P6_Lag_mas20 (hoja Sensibilidad). Formativa hasta el 27 dic, 23:59.",
+    "Sesión 3.4. El cuaderno de análisis separa el flujo base de la hoja Caudal_diario y calcula el BFI para cerrar el capítulo 3."]})
 NOMBRES_HMS = {"Subcuenca": "Nombre (Subbasin)", "Área (km²)": "Area (KM2)", "Aguas abajo": "Downstream", "CN": "Curve Number",
                "Ia (mm)": "Initial Abstraction (MM)", "Impermeable (%)": "Impervious (%)", "Lag (min)": "Lag Time (MIN)"}
 SUBH = SUB.rename(columns=NOMBRES_HMS); AGRH = AGR.rename(columns=NOMBRES_HMS)
-AGRH.insert(0, "Modelo", "AGREGADO (paso 3)"); SUBH.insert(0, "Modelo", "SEMIDISTRIBUIDO (pasos 4–6)")
+AGRH.insert(0, "Modelo", "AGREGADO (pasos 2 y 3)"); SUBH.insert(0, "Modelo", "SEMIDISTRIBUIDO (pasos 4–6)")
 SUBH = pd.concat([AGRH, SUBH], ignore_index=True)
 TRAH = TRAM.rename(columns={"Tramo": "Nombre (Reach)", "Aguas abajo": "Downstream", "Muskingum K (h)": "Muskingum K (HR)", "Subtramos": "Number of Subreaches"})
+QD = pd.concat([OBS.rename("Q (m³/s)"), P_ev.rename("P media de la cuenca (mm)")], axis=1)
+QD = QD[QD["Q (m³/s)"].notna()]; QD = QD[QD.index >= QD.index.max() - pd.DateOffset(years=30)]   # hasta 30 años
+QD.index.name = "fecha"; QDH = QD.reset_index(); QDH["fecha"] = QDH.fecha.dt.date
 EVH = EV.reset_index(); EVH.insert(0, "Fecha HEC-HMS", [hms(t) for t in EVH.fecha]); EVH["fecha"] = EVH.fecha.dt.date
 REGISTRO = [
-    ("P3_T25_agregado", "3", "Agregado", "Diseno_T25", "Control_Diseno", "Tormenta de 25 años, modelo agregado"),
-    ("P4_T10", "4", "Semidistribuido", "Diseno_T10", "Control_Diseno", "Tormenta de 10 años"),
-    ("P4_T25", "4", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Tormenta de 25 años (base de la sensibilidad)"),
-    ("P4_T100", "4", "Semidistribuido", "Diseno_T100", "Control_Diseno", "Tormenta de 100 años"),
-    ("P4_tramo_T25", "4", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Opcional: tabla del tramo R_Tramo1 (entrada y salida)"),
-    ("P5_evento_inicial", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", "Parámetros a priori (CN evento, lag inicial)"),
-    ("P5_calib_1", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
-    ("P5_calib_2", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
-    ("P5_calib_3", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
-    ("P5_calib_4", "5", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
-    ("P6_CN_menos10", "6", "Semidistribuido", "Diseno_T25", "Control_Diseno", "CN −10 % en todas las subcuencas"),
-    ("P6_CN_mas10", "6", "Semidistribuido", "Diseno_T25", "Control_Diseno", "CN +10 % en todas las subcuencas"),
-    ("P6_Lag_menos20", "6", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Lag −20 % en todas las subcuencas"),
-    ("P6_Lag_mas20", "6", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Lag +20 % en todas las subcuencas")]
-REG = pd.DataFrame(REGISTRO, columns=["Simulación (hoja)", "Paso", "Basin Model", "Meteorologic Model", "Control Specifications", "Qué cambiaste / descripción"])
+    ("P3_T25_agregado", "3", "3.2", "Agregado", "Diseno_T25", "Control_Diseno", "Tormenta de 25 años, modelo agregado"),
+    ("P4_T10", "4", "3.2", "Semidistribuido", "Diseno_T10", "Control_Diseno", "Tormenta de 10 años"),
+    ("P4_T25", "4", "3.2", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Tormenta de 25 años (base de la sensibilidad)"),
+    ("P4_T100", "4", "3.2", "Semidistribuido", "Diseno_T100", "Control_Diseno", "Tormenta de 100 años"),
+    ("P4_tramo_T25", "4", "3.2", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Opcional: tabla del tramo R_Tramo1 (entrada y salida)"),
+    ("P5_evento_inicial", "5", "3.3", "Semidistribuido_Evento", "Evento", "Control_Evento", "Parámetros a priori (CN evento, lag inicial)"),
+    ("P5_calib_1", "5", "3.3", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
+    ("P5_calib_2", "5", "3.3", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
+    ("P5_calib_3", "5", "3.3", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
+    ("P5_calib_4", "5", "3.3", "Semidistribuido_Evento", "Evento", "Control_Evento", ""),
+    ("P6_CN_menos10", "6", "3.3", "Semidistribuido", "Diseno_T25", "Control_Diseno", "CN −10 % en todas las subcuencas"),
+    ("P6_CN_mas10", "6", "3.3", "Semidistribuido", "Diseno_T25", "Control_Diseno", "CN +10 % en todas las subcuencas"),
+    ("P6_Lag_menos20", "6", "3.3", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Lag −20 % en todas las subcuencas"),
+    ("P6_Lag_mas20", "6", "3.3", "Semidistribuido", "Diseno_T25", "Control_Diseno", "Lag +20 % en todas las subcuencas")]
+REG = pd.DataFrame(REGISTRO, columns=["Simulación (hoja)", "Paso", "Sesión", "Basin Model", "Meteorologic Model", "Control Specifications", "Qué cambiaste / descripción"])
 for c in ["Fecha en que la corriste", "Caudal pico HEC-HMS (m³/s)", "Hora del pico (dd/mm hh:mm)", "Volumen (mm)", "¿Calibración final? (sí)", "Qué observaste"]:
     REG[c] = ""
 HOJAS = {"Guia": GUIA, "Elementos": ELEM, "Subcuencas": SUBH.round(3), "Tramos": TRAH.round(3), "Control": CTRL,
          "Lluvia_diseno": HIET_HMS.round(2), "Lluvia_duracion": FREQ.round(2), "Evento": EVH.round(3),
-         "Sensibilidad": SENS.round(2), "Referencia_U2": REF.round(2), "Referencia_U2_hidrogramas": HREF.reset_index().round(2), "Registro": REG}
+         "Sensibilidad": SENS.round(2), "Referencia_U2": REF_U2.round(2), "Referencia_U2_hidrogramas": HREF.reset_index().round(2), "Registro": REG, "Caudal_diario": QDH.round(3)}
 META = pd.DataFrame([("Estudiante", ESTUDIANTE), ("Cuenca", CUENCA), ("Área de la cuenca (km²)", round(A_dem, 2)),
                      ("tc de la cuenca (h)", round(TC_H, 3)), ("CN de la cuenca (AMC II)", round(CN_AG, 2)), ("Δt (min)", DT),
                      ("Inicio de la simulación de diseño", str(INICIO)), ("Evento de calibración: pico", str(PICO.date())),
-                     ("Evento: origen del caudal", ORIGEN_EV), ("Evento: coeficiente de escorrentía C", round(C_EV, 3)), ("AMC del evento", AMC), ("Lluvia de los 5 días previos (mm)", round(P5, 1))],
+                     ("Evento: origen del caudal", ORIGEN_EV), ("Evento: coeficiente de escorrentía C", round(C_EV, 3)), ("AMC del evento", AMC), ("Lluvia de los 5 días previos (mm)", round(P5, 1)),
+                     ("Caudal diario (hoja Caudal_diario): origen", ORIGEN_EV), ("Constante de recesión del evento k (1/día)", round(K_REC, 3))],
                     columns=["Dato", "Valor"])
 HOJAS = {"Datos": META, **HOJAS}
 with pd.ExcelWriter(LIBRO, engine="openpyxl") as xw:
@@ -763,7 +886,7 @@ with pd.ExcelWriter(LIBRO, engine="openpyxl") as xw:
         for c in ws[1]: c.font = Font(bold=True)
     amarillo = PatternFill("solid", fgColor="FFF2B3")
     ws = xw.book["Registro"]
-    for j in range(7, 13):
+    for j in range(8, 14):
         for i in range(1, ws.max_row + 1): ws.cell(i, j).fill = amarillo
 
 # Mapas para HEC-HMS (shapefile) y GeoPackage para QGIS
@@ -787,7 +910,7 @@ for _, r in TRAM.iterrows():
     exp += [("3.1", f"{r.Tramo} · longitud", round(r['L (km)'], 2), "km", fu), ("3.1", f"{r.Tramo} · Muskingum K inicial", round(r['Muskingum K (h)'], 2), "h", fu)]
 exp += [("3.4", "Evento de calibración (pico diario)", str(PICO.date()), "", ORIGEN_EV), ("3.4", "AMC del evento", AMC, "", f"P5 = {P5:.0f} mm"),
         ("3.4", "Constante de recesión observada", round(K_REC, 2), "1/día", fu)]
-for _, r in REF.iterrows():
+for _, r in REF_U2.iterrows():
     exp += [("3.2", f"Qp triangular de referencia T={int(r['T (años)'])}", round(r["Qp triangular (m³/s)"], 0), "m³/s", "método de la Unidad II")]
 EXP = pd.DataFrame([("3",) + x for x in exp], columns=["capitulo", "apartado", "campo", "valor", "unidad", "fuente"])
 EXP.to_csv(f"salidas/expediente_P3_insumos_{CUENCA}_{SLUG}.csv", index=False, encoding="utf-8-sig")
@@ -803,81 +926,118 @@ except ImportError:
 
 md(r"""
 ---
-## Guía paso a paso en HEC-HMS
+# Guía de HEC-HMS, por pasos de la Práctica 3
 Trabaja con el libro `HMS_<cuenca>_<estudiante>.xlsx` abierto al lado. Los nombres de los menús son los de
-HEC-HMS 4.x en inglés; si tu versión cambia un nombre, busca el más parecido.
+HEC-HMS 4.x en inglés; si tu versión cambia un nombre, busca el más parecido. Guarda seguido con **File → Save**.
 
-**Antes de abrir HEC-HMS — mano antes que modelo.** Escribe en tu cuaderno: ¿el pico de HEC-HMS para T = 25 años
-será mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué? Lo comprobarás en el paso 3.
+| Paso | Sesión | Simulaciones que corres | Hojas del libro que usas |
+|---|---|---|---|
+| 1 | 3.1 | — | Elementos |
+| 2 | 3.1 | — | Lluvia_diseno, Subcuencas (fila AGREGADO), Control |
+| 3 | 3.2 | `P3_T25_agregado` | Referencia_U2, Registro |
+| 4 | 3.2 | `P4_T10`, `P4_T25`, `P4_T100`, `P4_tramo_T25` (opcional) | Elementos, Subcuencas, Tramos, Registro |
+| 5 | 3.3 | `P5_evento_inicial`, `P5_calib_1` a `P5_calib_4` | Evento, Subcuencas, Control, Registro |
+| 6 | 3.3 | `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Sensibilidad, Registro |
 
-### A · Crear el proyecto (paso 2)
-1. **File → New…** Nombre: `P3_<Cuenca>_<Apellido>`. Carpeta: una tuya (no el escritorio). **Default unit system: Metric**.
-2. Guarda seguido con **File → Save**.
+### Paso 1 · Esquema conceptual y reconocimiento de HEC-HMS (sesión 3.1)
+1. Abre HEC-HMS. A la izquierda está el **explorador** con tres pestañas: *Components* (las piezas del modelo),
+   *Compute* (las simulaciones) y *Results* (los resultados). En el centro, el **mapa** donde se dibuja la cuenca;
+   abajo, el **editor** del elemento que selecciones; y al pie, los **mensajes** (errores y avisos).
+2. Abre el menú **Components → Create Component** y ubica las cuatro piezas de un proyecto: **Basin Model**,
+   **Meteorologic Model**, **Control Specifications** y **Time-Series Data** (tabla «Cómo se organiza un modelo en
+   HEC-HMS», al inicio de este cuaderno).
+3. En la barra de herramientas, ubica las herramientas para dibujar **Subbasin**, **Reach** y **Junction**.
+4. Copia a mano en tu cuaderno el esquema `P3_02_esquema_modelo.png`, con los nombres de la hoja **Elementos**:
+   cada subcuenca, cada tramo, cada unión y el punto de salida (`Salida`). Cada flecha es un *Downstream*.
 
-### B · Series de tiempo: las lluvias y el caudal (paso 2)
-3. **Components → Create Component → Time-Series Data**. Tipo **Precipitation Gages**, nombre `P_T25`.
-4. En el árbol de la izquierda (pestaña *Components*), abre *Time-Series Data → Precipitation Gages → P_T25*:
+**Producto del paso 1:** el esquema del modelo.
+
+### Paso 2 · Configuración del proyecto con los parámetros del capítulo 2 (sesión 3.1)
+5. **File → New…** Nombre: `P3_<Cuenca>_<Apellido>`. Carpeta: una tuya (no el escritorio). **Default unit system: Metric**.
+6. **Components → Create Component → Time-Series Data**. Tipo **Precipitation Gages**, nombre `P_T25`. En el árbol de
+   la izquierda abre *Time-Series Data → Precipitation Gages → P_T25*:
    - Pestaña *Time-Series Gage*: **Data Source: Manual Entry**, **Units: Incremental Millimeters**, **Time Interval: 1 Hour**.
    - Pestaña *Time Window*: el mismo inicio y fin de la hoja **Control**, fila `Control_Diseno` (el pluviómetro debe
      cubrir toda la simulación).
    - Pestaña *Table*: pega la columna **T25** de la hoja **Lluvia_diseno**. Solo las primeras 24 horas tienen lluvia;
      el resto son ceros y también se pegan.
-5. Repite para `P_T10` y `P_T100`.
-6. Para el evento: `P_evento` con **Time Interval: 1 Day**, ventana igual a `Control_Evento`, valores de **P (mm)** de la hoja
-   **Evento**. Luego **Discharge Gages** → `Q_observado`, **1 Day**, valores de **Q observado (m³/s)**.
-
-### C · Modelo de cuenca agregado (paso 3)
-7. **Components → Create Component → Basin Model**, nombre `Agregado`.
-8. Con la herramienta **Subbasin Creation Tool** haz clic en el mapa: nómbrala `W_Cuenca`. Con **Junction Creation Tool** crea `Salida`.
-9. Selecciona `W_Cuenca` y en el editor de abajo:
-   - *Subbasin*: **Area** de la hoja **Subcuencas** (fila AGREGADO), **Downstream: Salida**, **Loss: SCS Curve Number**,
-     **Transform: SCS Unit Hydrograph**, **Baseflow: None**.
+7. Repite para `P_T10` y `P_T100`.
+8. **Components → Create Component → Basin Model**, nombre `Agregado`. Con la herramienta **Subbasin Creation Tool**
+   haz clic en el mapa y nómbrala `W_Cuenca`. Con **Junction Creation Tool** crea `Salida`.
+9. Selecciona `W_Cuenca` y en el editor de abajo escribe los valores de la hoja **Subcuencas**, fila **AGREGADO**
+   (son los de tu capítulo 2):
+   - *Subbasin*: **Area**, **Downstream: Salida**, **Loss: SCS Curve Number**, **Transform: SCS Unit Hydrograph**,
+     **Baseflow: None**.
    - Pestaña *Loss*: **Initial Abstraction (MM)**, **Curve Number**, **Impervious (%)** = 0.
    - Pestaña *Transform*: **Graph Type: Standard**, **Lag Time (MIN)**.
+10. **Components → Create Component → Meteorologic Model**, nombre `Diseno_T25`. Método de precipitación:
+    **Specified Hyetograph**. En su pestaña *Basins*, pon **Include Subbasins: Yes** para `Agregado`. En
+    *Specified Hyetograph*, asigna el pluviómetro `P_T25` a `W_Cuenca`. Repite para `Diseno_T10` y `Diseno_T100`.
+11. **Components → Create Component → Control Specifications**: `Control_Diseno`, con fechas, horas e intervalo
+    de la hoja **Control**.
 
-### D · Modelo de cuenca semidistribuido (pasos 2 y 4)
-10. Crea el Basin Model `Semidistribuido`. Si quieres ver el relieve, añade como mapa de fondo los *shapefiles* de
+**Producto del paso 2:** el proyecto configurado (guárdalo).
+
+### Paso 3 · Tormenta de 25 años frente al triangular del capítulo 2 (sesión 3.2)
+**Antes de simular — mano antes que modelo.** Escribe en tu cuaderno: ¿el pico de HEC-HMS para T = 25 años será
+mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
+
+12. **Compute → Create Compute → Simulation Run**, nombre `P3_T25_agregado`, con `Agregado`, `Diseno_T25` y `Control_Diseno`.
+13. **Compute → Compute Run** (o el botón del rayo). Si sale un error, lee el mensaje: casi siempre falta un
+    *Downstream* o un valor.
+14. Pestaña *Results* → `P3_T25_agregado` → `Salida` → **Summary Table**: copia en la hoja **Registro** el caudal pico,
+    la hora del pico y el volumen (columnas amarillas).
+15. Abre **Time-Series Table** de `Salida`, haz clic dentro de la tabla, **Ctrl+A** y **Ctrl+C**, y pega con **Ctrl+V**
+    en la celda **A1** de la hoja `P3_T25_agregado`.
+16. Sube el libro al cuaderno `P3_analisis_resultados_hec_hms.ipynb` y mira el **paso 3**.
+
+### Paso 4 · Tránsito por el cauce principal y tormentas de 10 y 100 años (sesión 3.2)
+17. Crea el Basin Model `Semidistribuido`. Si quieres ver el relieve, añade como mapa de fondo los *shapefiles* de
     `mapa_hms_<cuenca>.zip` (opción *Background Maps* o *Map Layers*, según tu versión).
-11. Dibuja **todos** los elementos de la hoja **Elementos**, con esos nombres exactos, siguiendo el esquema `P3_02_esquema_modelo.png`.
+18. Dibuja **todos** los elementos de la hoja **Elementos**, con esos nombres exactos, como en tu esquema del paso 1.
     Dibuja primero las uniones y el tramo, y luego las subcuencas.
-12. En cada subcuenca escribe los valores de la hoja **Subcuencas** (filas SEMIDISTRIBUIDO), igual que en el punto 9.
-13. En cada tramo: **Downstream** de la hoja, **Routing: Muskingum**; en la pestaña *Routing*:
-    **Initial Type: Inflow = Outflow**, **Muskingum K (HR)**, **Muskingum X**, **Number of Subreaches** (hoja **Tramos**).
-14. Revisa que cada elemento tenga su *Downstream*: el agua de todas las subcuencas debe terminar en `Salida`.
+19. En cada subcuenca escribe los valores de la hoja **Subcuencas** (filas SEMIDISTRIBUIDO), igual que en el punto 9.
+20. En cada tramo: **Downstream** de la hoja, **Routing: Muskingum**; en la pestaña *Routing*: **Initial Type:
+    Inflow = Outflow**, **Muskingum K (HR)**, **Muskingum X** y **Number of Subreaches** (hoja **Tramos**).
+21. Revisa que cada elemento tenga su *Downstream*: el agua de todas las subcuencas debe terminar en `Salida`.
+22. En los Meteorologic Models `Diseno_T10`, `Diseno_T25` y `Diseno_T100`: pestaña *Basins*, **Include Subbasins: Yes**
+    para `Semidistribuido`; en *Specified Hyetograph*, asigna el pluviómetro a **todas** las subcuencas.
+23. Crea y corre `P4_T10`, `P4_T25` y `P4_T100` (Basin Model `Semidistribuido`, `Control_Diseno`). Copia cada tabla de
+    `Salida` en su hoja y llena el **Registro**, como en los puntos 14 y 15.
+24. Opcional: de `P4_T25`, copia la **Time-Series Table** del tramo `R_Tramo1` (entrada y salida) en la hoja `P4_tramo_T25`.
+25. Sube el libro al cuaderno de análisis y mira el **paso 4**.
 
-### E · Modelos meteorológicos y control (pasos 3 y 4)
-15. **Components → Create Component → Meteorologic Model**, nombre `Diseno_T25`. Método de precipitación: **Specified Hyetograph**.
-    En su pestaña *Basins*, pon **Include Subbasins: Yes** para `Agregado` y `Semidistribuido`.
-16. En *Specified Hyetograph*, asigna el pluviómetro `P_T25` a **todas** las subcuencas. Repite para `Diseno_T10` y `Diseno_T100`.
-17. **Components → Create Component → Control Specifications**: `Control_Diseno` y `Control_Evento`, con fechas, horas e
-    intervalo de la hoja **Control**.
+### Paso 5 · Calibración ajustando el número de curva y el tiempo de retardo (sesión 3.3)
+26. Crea el pluviómetro `P_evento` con **Time Interval: 1 Day**, ventana igual a `Control_Evento` (hoja **Control**),
+    valores de **P (mm)** de la hoja **Evento**. Luego, en **Discharge Gages**, `Q_observado`, **1 Day**, valores de
+    **Q observado (m³/s)**. Crea las Control Specifications `Control_Evento` (hoja **Control**).
+27. Copia el Basin Model `Semidistribuido` (clic derecho → *Create Copy*) como `Semidistribuido_Evento`. En cada subcuenca:
+    **CN evento** e **Ia evento** de la hoja **Subcuencas**; **Baseflow: Recession** con **Initial Type: Discharge Per
+    Area**, **Initial Discharge** = columna **q0 (m³/s/km²)**, **Recession Constant** = columna **Recesión k** y
+    **Threshold Type: Ratio To Peak** con la columna **Umbral (ratio al pico)**.
+28. En la unión `Salida`, pestaña *Options*: **Observed Flow: Q_observado**.
+29. Crea el Meteorologic Model `Evento` (Specified Hyetograph, pluviómetro `P_evento` en todas las subcuencas; en *Basins*,
+    **Include Subbasins: Yes** para `Semidistribuido_Evento`). Crea y corre la Simulation Run `P5_evento_inicial` con
+    `Semidistribuido_Evento`, `Evento` y `Control_Evento`.
+30. Calibra **cambiando una cosa a la vez**: primero el **número de curva** y luego el **tiempo de retardo** (*Lag Time*)
+    de las subcuencas. Corre `P5_calib_1`, `P5_calib_2`, `P5_calib_3` y `P5_calib_4` (con
+    `Semidistribuido_Evento`, `Evento` y `Control_Evento`). Anota en **Registro** qué cambiaste en cada una y marca con «sí»
+    la calibración final. Cada corrida es evidencia de TAC. Si necesitas más de cuatro, guarda solo las cuatro mejores
+    (la final entre ellas) y anota las demás en la columna «Qué observaste».
+31. Sube el libro al cuaderno de análisis y mira el **paso 5**.
 
-### F · Simular y copiar los resultados (pasos 3 y 4)
-18. **Compute → Create Compute → Simulation Run**. Nómbrala como en la hoja **Registro** (p. ej. `P3_T25_agregado`) y elige
-    su Basin Model, Meteorologic Model y Control Specifications.
-19. **Compute → Compute Run** (o el botón del rayo). Si sale un error, lee el mensaje: casi siempre falta un *Downstream* o un valor.
-20. En la pestaña *Results*, abre la simulación → `Salida` → **Summary Table**: copia en la hoja **Registro** el
-    caudal pico, la hora del pico y el volumen (columnas amarillas).
-21. Abre **Time-Series Table** de `Salida`, haz clic dentro de la tabla, **Ctrl+A** y **Ctrl+C**, y pega con **Ctrl+V** en la
-    celda **A1** de la hoja que tiene el nombre de la simulación. Para `P4_tramo_T25` copia la tabla del tramo `R_Tramo1`.
+### Paso 6 · Sensibilidad del caudal pico de 25 años (sesión 3.3)
+32. Sobre una copia de `Semidistribuido`, cambia el CN de **todas** las subcuencas con los valores de la hoja
+    **Sensibilidad** (con su Ia) y corre `P6_CN_menos10` y `P6_CN_mas10` con `Diseno_T25` y `Control_Diseno`. Vuelve a
+    los valores originales y haz lo mismo con el retardo (`P6_Lag_menos20`, `P6_Lag_mas20`).
+33. Sube el libro al cuaderno de análisis y mira el **paso 6**.
 
-### G · Calibración (paso 5)
-22. Copia el Basin Model `Semidistribuido` (clic derecho → *Create Copy*) como `Semidistribuido_Evento`. En cada subcuenca:
-    **CN evento** e **Ia evento** de la hoja **Subcuencas**; **Baseflow: Recession** con **Initial Type: Discharge Per Area**,
-    **q0**, **Recession Constant** y **Threshold Type: Ratio To Peak** con el **Umbral**.
-23. En la unión `Salida`, pestaña *Options*: **Observed Flow: Q_observado**.
-24. Crea el Meteorologic Model `Evento` (Specified Hyetograph, pluviómetro `P_evento`) y corre `P5_evento_inicial`.
-25. Calibra **cambiando una cosa a la vez**: primero el **CN** y luego el **lag** de las subcuencas. Corre `P5_calib_1`,
-    `P5_calib_2`… Anota en **Registro** qué cambiaste en cada una y marca con «sí» la calibración final. Cada corrida es evidencia de TAC.
+**Trabajo formativo (2 puntos):** con los seis pasos corridos, entrega en el aula virtual, **hasta el domingo 27 de
+diciembre de 2026 a las 23:59**, este libro con el registro de simulaciones completo y el ZIP del cuaderno de análisis.
 
-### H · Sensibilidad (paso 6)
-26. Sobre una copia de `Semidistribuido`, cambia el CN de **todas** las subcuencas con los valores de la hoja **Sensibilidad**
-    (con su Ia) y corre `P6_CN_menos10` y `P6_CN_mas10` con `Diseno_T25`. Vuelve a los valores originales y haz lo mismo
-    con el lag (`P6_Lag_menos20`, `P6_Lag_mas20`).
-
-Cuando termines, sube el libro al cuaderno **`P3_analisis_resultados_hec_hms.ipynb`**.
-
-**Formativa (2 puntos):** cuando hayas corrido los seis pasos, entrega en el aula virtual, **hasta el domingo 27 de
-diciembre a las 23:59**, este libro con el Registro completo y el ZIP del cuaderno de análisis.
+### Sesión 3.4 · Flujo base y cierre del capítulo 3
+No se usa HEC-HMS. El cuaderno de análisis separa el flujo base del caudal diario real de tu cuenca (hoja
+**Caudal_diario** de este libro), calcula el índice de flujo base (BFI) y arma el cierre del capítulo 3.
 """)
 save(sys.argv[1] if len(sys.argv) > 1 else "P3_insumos_hec_hms.ipynb")
+

@@ -308,6 +308,9 @@ compara día con día. Indicadores (Moriasi et al., 2007):
 | Sesgo | $PBIAS = 100\,\dfrac{\sum (Q_{obs} - Q_{sim})}{\sum Q_{obs}}$ | 0 % | ±25 % |
 | Error en el pico | $100\,(Q_{p,sim} - Q_{p,obs})/Q_{p,obs}$ | 0 % | ±20 % |
 
+**Con datos diarios, «satisfactorio» no siempre es posible.** La hoja *Datos* trae el **NSE alcanzable** de tu evento
+(la prueba rápida del cuaderno de insumos). Tu meta es acercarte a ese valor con una calibración ordenada y registrada.
+
 **PBIAS positivo = el modelo subestima.** Calibra **un parámetro a la vez**, ajustando el **número de curva** y el
 **tiempo de retardo**: el CN mueve sobre todo el volumen y el pico; el retardo mueve el momento del pico y su forma.
 """)
@@ -352,6 +355,10 @@ if P5:
     print(f"{FINAL}: NSE = {f_.NSE:.2f}, RMSE = {f_['RMSE (m³/s)']:.1f} m³/s, PBIAS = {f_['PBIAS (%)']:+.1f} %, error en el pico = "
           f"{f_['Error en el pico (%)']:+.1f} % → {f_.Calificación}.")
     print("Origen del caudal observado:", DATOS["Evento: origen del caudal"])
+    NSE_REF = numero(DATOS.get("NSE alcanzable del evento (prueba rápida)", np.nan))
+    if not pd.isna(NSE_REF):
+        print(f"Referencia: en este evento, la prueba rápida del cuaderno de insumos alcanzó NSE = {NSE_REF:.2f} cambiando solo el CN y el retardo."
+              + (" Tu calibración llegó a esa referencia o la superó." if f_.NSE >= NSE_REF - 0.05 else " Todavía puedes acercarte: sigue probando un cambio a la vez."))
     if len(P5) < 3: print("⚠️  Tienes menos de 3 corridas del evento: una calibración necesita varias pruebas registradas.")
 else:
     print("·  Sin simulaciones del paso 5 todavía (hojas P5_…).")

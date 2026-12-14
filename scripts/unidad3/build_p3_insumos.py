@@ -89,10 +89,10 @@ md(r"""
 - **VELOCIDAD_ONDA_MS:** velocidad a la que viaja la crecida por el cauce (m/s). Da el Muskingum K del tramo.
   Es un valor fijo: en la calibración (paso 5) solo se ajustan el número de curva y el tiempo de retardo.
 - **X_MUSKINGUM:** 0,2 es el valor típico de un río natural (0 = embalse, 0,5 = no se aplana nada).
-- **EVENTO:** `None` elige la mayor crecida que pasa los controles de calidad; o escribe una fecha, como `"1998-02-10"`,
-  de la tabla de eventos candidatos del paso 5.
-- **FUENTE_EVENTO:** `"auto"` usa el caudal medido por el INAMHI si hay estación en tu cuenca y, si ningún evento medido
-  pasa los controles, el de GEOGloWS corregido. Con `"observado"` o `"geoglows"` fuerzas una de las dos.
+- **EVENTO:** `None` elige, entre las crecidas que pasan los controles de calidad, la que mejor se puede calibrar
+  («NSE alcanzable» más alto); o escribe una fecha, como `"1998-02-10"`, de la tabla de eventos candidatos del paso 5.
+- **FUENTE_EVENTO:** `"auto"` prueba el caudal medido por el INAMHI (si hay estación en tu cuenca) y el de GEOGloWS.
+  Con `"observado"` o `"geoglows"` fuerzas una de las dos.
 - **ESTACION_Q:** estación de caudal (None = la de la Práctica 1, paso 3).
 """)
 code(r'''
@@ -107,8 +107,8 @@ AFLUENTE_MIN_PCT  = 10       # % mínimo del área de tu cuenca que debe drenar 
 VELOCIDAD_ONDA_MS = 2.0      # m/s, para el Muskingum K inicial
 X_MUSKINGUM       = 0.2
 
-EVENTO     = None            # None = la mayor crecida que pasa los controles; o "AAAA-MM-DD" de la tabla del paso 5
-FUENTE_EVENTO = "auto"       # "auto" (medido si hay estación, si no GEOGloWS) · "observado" · "geoglows"
+EVENTO     = None            # None = la crecida que mejor se calibra; o "AAAA-MM-DD" de la tabla del paso 5
+FUENTE_EVENTO = "auto"       # "auto" (prueba medido y GEOGloWS) · "observado" · "geoglows"
 ESTACION_Q = None
 
 # Igual que en la Práctica 1 (no cambiar salvo indicación del docente)
@@ -672,9 +672,10 @@ md(r"""
 ## 5A · Evento de calibración
 Para calibrar se necesita una crecida **real**: lluvia y caudal del mismo evento.
 
-- **Caudal:** si hay una estación del INAMHI con caudales medidos (1993–2013) **dentro de tu cuenca**, se usa
-  esa serie, llevada a tu salida por proporción de áreas. Si no, se usa el caudal de GEOGloWS corregido de la
-  Práctica 1, paso 3: es un **evento provisto**, no medido en tu río, y así debes declararlo.
+- **Caudal:** se prueban dos fuentes. Si hay una estación del INAMHI con caudales medidos (1993–2013) **dentro de tu
+  cuenca**, su serie se lleva a tu salida por proporción de áreas. Además, el caudal de GEOGloWS de la Práctica 1,
+  paso 3 (corregido con una estación cuando la corrección es aceptable): es un **evento provisto**, no medido en tu
+  río, y así debes declararlo.
 - **Lluvia:** media diaria de la cuenca (Thiessen). En HEC-HMS se escribe como pluviómetro **diario**; HEC-HMS la
   reparte en partes iguales dentro de cada día.
 - **Humedad antecedente (AMC):** lluvia de los 5 días anteriores al evento. Seco (AMC I) si < 36 mm, húmedo (AMC III)
@@ -683,6 +684,12 @@ Para calibrar se necesita una crecida **real**: lluvia y caudal del mismo evento
   observado, y umbral de 0,3 del pico.
 
 Los datos son **diarios**: el pico diario siempre es menor que el instantáneo. Por eso la calibración compara medias diarias.
+
+**Cómo se elige el evento.** Se toma la mayor crecida de cada año y se descartan las que no pasan tres controles
+(estaciones de lluvia con dato, volumen de la crecida menor que el de la lluvia, serie sin saltos). Con las que
+quedan se hace una **prueba rápida de calibración**: un modelo igual al tuyo de HEC-HMS se corre muchas veces cambiando
+solo el CN y el retardo, y se anota el mejor Nash-Sutcliffe (NSE) que se puede lograr. Se elige el evento con el
+**NSE alcanzable** más alto. Ese valor queda en la hoja *Datos*: es tu referencia en el paso 5.
 """)
 code((r'''
 # 1) Fuentes de caudal: estación observada dentro de la cuenca (si existe) y GEOGloWS corregido
@@ -726,14 +733,48 @@ for fuente, (Q_, origen) in FUENTES.items():
 CAND = pd.DataFrame(filas_c, columns=["Fuente", "Fecha del pico", "Q pico diario (m³/s)", "Lluvia del evento (mm)",
                                       "Cobertura mínima de Thiessen", "C = escorrentía/lluvia", "Cambios de dirección"])
 if CAND.empty: raise SystemExit("❌ No hay eventos con lluvia y caudal completos. Avisa al docente.")
-CAND["¿Usable?"] = np.select([CAND["Cobertura mínima de Thiessen"] < 0.6, ~CAND["C = escorrentía/lluvia"].between(0.03, 0.8),
+CAND["¿Usable?"] = np.select([CAND["Cobertura mínima de Thiessen"] < 0.6, ~CAND["C = escorrentía/lluvia"].between(0.03, 1.0),
                               CAND["Cambios de dirección"] > 4],
                              ["no: faltan estaciones de lluvia", "no: la lluvia no explica el caudal", "no: serie irregular"], "sí")
-CAND["orden"] = CAND.Fuente.map({"observado": 0, "geoglows": 1})
-CAND = CAND.sort_values(["orden", "Q pico diario (m³/s)"], ascending=[True, False]).drop(columns="orden").reset_index(drop=True)
-print("Eventos candidatos (máximo de cada año). Se prefiere el caudal medido. «Usable» exige estaciones de lluvia con dato,")
-print("que el volumen de la crecida no supere al de la lluvia y una serie sin saltos de un día a otro:")
-display(CAND.groupby("Fuente", sort=False).head(6).round(2))
+
+# Prueba rápida de calibración: ¿cuánto NSE se puede alcanzar en cada evento cambiando SOLO el CN y el retardo?
+# Es un modelo igual al de HEC-HMS (CN, hidrograma unitario SCS, Muskingum, recesión), pero sin abrir HEC-HMS.
+from scipy.signal import lfilter
+UH_T = np.array([0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.2, 2.4, 2.6, 2.8, 3, 3.2, 3.4, 3.6, 3.8, 4, 4.5, 5])
+UH_Q = np.array([0, .03, .1, .19, .31, .47, .66, .82, .93, .99, 1, .99, .93, .86, .78, .68, .56, .46, .39, .33, .28, .207, .147, .107, .077, .055, .04, .029, .021, .015, .011, .005, 0])
+_dt = DT / 60; _paso = int(round(60 / DT))
+def _hu(A, lag_h):
+    tp = _dt / 2 + lag_h; t = np.arange(0, 5 * tp + _dt, _dt); return np.interp(t / tp, UH_T, UH_Q) * 0.208 * A / tp
+def _pe(p, cn):
+    S = 25400 / cn - 254; P = np.cumsum(p); return np.diff(np.r_[0, np.where(P > 0.2 * S, (P - 0.2 * S) ** 2 / (P + 0.8 * S), 0)])
+def _musk(I, K, X, n):
+    for _ in range(int(n)):
+        k = K / n; d = 2 * k * (1 - X) + _dt; c0, c1, c2 = (_dt - 2 * k * X) / d, (_dt + 2 * k * X) / d, (2 * k * (1 - X) - _dt) / d
+        I = lfilter([c0, c1], [1, -c2], I - I[0]) + I[0]
+    return I
+def _amc(cn2, amc):
+    return 4.2 * cn2 / (10 - 0.058 * cn2) if amc == "I" else (23 * cn2 / (10 + 0.13 * cn2) if amc == "III" else cn2)
+def _simular_dia(P_d, q0, amc, f_cn, f_lag):
+    nt = len(P_d) * 24 * _paso; ph = np.repeat(P_d / (24 * _paso), 24 * _paso); J = {}
+    for _, r in SUB.iterrows():
+        q = np.convolve(_pe(ph, min(98, _amc(r.CN, amc) * f_cn)), _hu(r["Área (km²)"], r["Lag (min)"] * f_lag / 60))[:nt]
+        q = np.r_[q, np.zeros(nt - len(q))] + q0 / A_dem * r["Área (km²)"] * 0.85 ** (np.arange(nt) * _dt / 24)
+        J.setdefault(r["Aguas abajo"], []).append(q)
+    for _, t in TRAM.iterrows():
+        J.setdefault(t["Aguas abajo"], []).append(_musk(sum(J[t.Tramo.replace("R_Tramo", "J_Union")]), t["Muskingum K (h)"], t["Muskingum X"], t.Subtramos))
+    return sum(J["Salida"]).reshape(len(P_d), -1).mean(axis=1)
+def nse_alcanzable(fuente, fecha):
+    Q_ = FUENTES[fuente][0]; ven = ventana(pd.Timestamp(fecha)); P_d = P_ev.reindex(ven).values; qo = Q_.reindex(ven).values
+    p5 = float(P_ev.loc[ven[0] - pd.Timedelta(days=5):ven[0] - pd.Timedelta(days=1)].sum()); amc = "I" if p5 < 36 else ("III" if p5 > 53 else "II")
+    return max(1 - ((qo - _simular_dia(P_d, qo[0], amc, a, b)) ** 2).sum() / ((qo - qo.mean()) ** 2).sum()
+               for a in np.arange(0.5, 1.21, 0.05) for b in (0.5, 1, 2, 4))
+print("Probando cuánto se puede calibrar cada evento (≈ 1 minuto)…")
+CAND["NSE alcanzable"] = [nse_alcanzable(f, d) if u == "sí" else np.nan for f, d, u in zip(CAND.Fuente, CAND["Fecha del pico"], CAND["¿Usable?"])]
+CAND = CAND.sort_values(["NSE alcanzable", "Q pico diario (m³/s)"], ascending=[False, False], na_position="last").reset_index(drop=True)
+print("Eventos candidatos (máximo de cada año). «Usable» exige estaciones de lluvia con dato, que el volumen de la crecida")
+print("no supere al de la lluvia y una serie sin saltos de un día a otro. «NSE alcanzable» es el mejor Nash-Sutcliffe diario")
+print("que se logra en ese evento cambiando solo el CN y el retardo (prueba rápida; tu calibración en HEC-HMS dará algo parecido):")
+display(CAND.head(10).round(2))
 if EVENTO:
     fila = CAND[CAND["Fecha del pico"] == pd.Timestamp(EVENTO).date()]
     if fila.empty: raise SystemExit(f"❌ {EVENTO} no está en la tabla de candidatos. Elige una fecha de la tabla.")
@@ -741,6 +782,10 @@ if EVENTO:
 elif (CAND["¿Usable?"] == "sí").any(): fila = CAND[CAND["¿Usable?"] == "sí"].iloc[0]
 else:
     fila = CAND.iloc[0]; print("⚠️  Ningún evento pasa los controles: se usa el mayor. Discútelo en el capítulo 3.")
+NSE_ALC = fila["NSE alcanzable"] if not pd.isna(fila["NSE alcanzable"]) else nse_alcanzable(fila.Fuente, fila["Fecha del pico"])
+if NSE_ALC < 0.5:
+    print(f"ℹ️  En este evento el NSE diario no pasa de {NSE_ALC:.2f}: con datos diarios la lluvia explica solo en parte al caudal.")
+    print("    No es un error tuyo. En el capítulo 3 compara tu NSE con este valor y explica qué limita a los datos.")
 PICO = pd.Timestamp(fila["Fecha del pico"]); OBS, ORIGEN_EV = FUENTES[fila.Fuente]
 print(f"Evento elegido: pico el {PICO.date()} · {ORIGEN_EV}")
 VEN = ventana(PICO); C_EV = coef_escorrentia(OBS, VEN)
@@ -868,7 +913,7 @@ HOJAS = {"Guia": GUIA, "Elementos": ELEM, "Subcuencas": SUBH.round(3), "Tramos":
 META = pd.DataFrame([("Estudiante", ESTUDIANTE), ("Cuenca", CUENCA), ("Área de la cuenca (km²)", round(A_dem, 2)),
                      ("tc de la cuenca (h)", round(TC_H, 3)), ("CN de la cuenca (AMC II)", round(CN_AG, 2)), ("Δt (min)", DT),
                      ("Inicio de la simulación de diseño", str(INICIO)), ("Evento de calibración: pico", str(PICO.date())),
-                     ("Evento: origen del caudal", ORIGEN_EV), ("Evento: coeficiente de escorrentía C", round(C_EV, 3)), ("AMC del evento", AMC), ("Lluvia de los 5 días previos (mm)", round(P5, 1)),
+                     ("Evento: origen del caudal", ORIGEN_EV), ("Evento: coeficiente de escorrentía C", round(C_EV, 3)), ("NSE alcanzable del evento (prueba rápida)", round(float(NSE_ALC), 2)), ("AMC del evento", AMC), ("Lluvia de los 5 días previos (mm)", round(P5, 1)),
                      ("Caudal diario (hoja Caudal_diario): origen", ORIGEN_EV), ("Constante de recesión del evento k (1/día)", round(K_REC, 3))],
                     columns=["Dato", "Valor"])
 HOJAS = {"Datos": META, **HOJAS}

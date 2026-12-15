@@ -19,6 +19,9 @@ Docente: Ing. Cristian Paliz Acosta, MSc. · ORCID 0000-0002-1738-8131
 Los datos se descargan solos desde [datos-manabi](https://github.com/crispaliz/datos-manabi):
 no necesitas Drive ni bajar nada a mano.
 
+Cada cuaderno tiene su **guía práctica** en [`guias/`](guias/README.md): cómo correrlo, qué resultado da cada bloque,
+cómo leerlo y en qué apartado del capítulo se usa.
+
 **Regla del curso: mano antes que modelo.** Antes de ejecutar, calcula a mano lo que
 el cuaderno va a calcular, y al final explica la diferencia.
 
@@ -28,24 +31,24 @@ el cuaderno va a calcular, y al final explica la diferencia.
 
 ### Unidad I · Hidrometría → Capítulo 1: ficha morfométrica e hidrométrica
 
-| Práctica | Tema | Produce | Cuaderno |
-|---|---|---|---|
-| 1 · paso 2 | Delimitación desde el MDE, tabla morfométrica y ficha de la estación | `expediente_P2_….csv`, figuras `P2_…` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P1_paso2_delimitacion_morfometria.ipynb) |
-| 1 · paso 3 | Curva de gasto con datos del INAMHI, caudal observado, GEOGloWS corregido y curva de duración de tu cuenca | `expediente_P3_….csv`, figuras `P3_…` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P1_paso3_curvas.ipynb) |
-| 1 · cierre | Ficha de síntesis del capítulo 1 y expediente de la cuenca | `expediente_<cuenca>_<estudiante>.csv`, ficha en PNG y PDF | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P1_ficha_capitulo1.ipynb) |
+| Práctica | Tema | Produce | Cuaderno | Guía |
+|---|---|---|---|---|
+| 1 · paso 2 | Delimitación desde el MDE, tabla morfométrica y ficha de la estación | `expediente_P2_….csv`, figuras `P2_…` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P1_paso2_delimitacion_morfometria.ipynb) | [Guía](guias/P1_paso2_delimitacion_morfometria.md) |
+| 1 · paso 3 | Curva de gasto con datos del INAMHI, caudal observado, GEOGloWS corregido y curva de duración de tu cuenca | `expediente_P3_….csv`, figuras `P3_…` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P1_paso3_curvas.ipynb) | [Guía](guias/P1_paso3_curvas.md) |
+| 1 · cierre | Ficha de síntesis del capítulo 1 y expediente de la cuenca | `expediente_<cuenca>_<estudiante>.csv`, ficha en PNG y PDF | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P1_ficha_capitulo1.ipynb) | [Guía](guias/P1_ficha_capitulo1.md) |
 
 El aforo con flotadores (21 de octubre) se calcula a mano en la hoja de campo y se copia en la celda 1 del cuaderno de cierre.
 
 ### Unidad II · Hidrología superficial → Capítulo 2: precipitación y escorrentía
 
-| Práctica | Tema | Produce | Cuaderno |
-|---|---|---|---|
-| 2 · paso 1 | Precipitación media 1995–2014: media aritmética, Thiessen e isoyetas; serie anual y hietogramas | `expediente_P2p1_….csv`, pesos y polígonos de Thiessen, figuras `P2p1_…` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso1_precipitacion_media.ipynb) |
-| 2 · paso 2 | Lluvia de diseño: máximos anuales 1995–2014, Gumbel (P₁₀ a mano), Kolmogorov–Smirnov, curvas IDF y hietogramas de 24 h para T = 10, 25 y 100 años | `expediente_P2p2_….csv`, hietogramas de diseño, tabla IDF | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso2_lluvia_diseno.ipynb) |
-| 2 · paso 3 | Número de curva ponderado según suelos y cobertura (CN a mano), AMC I–III y lluvia efectiva para T = 10, 25 y 100 años | `expediente_P2p3_….csv`, mapa de CN, hietogramas efectivos | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso3_numero_curva.ipynb) |
-| 2 · paso 4 | Caudal pico e hidrograma triangular **resueltos a mano** en la [hoja de cálculo](hojas/P2_paso4_hoja_hidrograma.pdf); el cuaderno revisa y compara con convolución, método racional y crecidas registradas | `expediente_P2p4_….csv`, hidrogramas | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso4_hidrograma_triangular.ipynb) |
-| 2 · paso 5 | Balance hídrico anual y mensual (P − Q), coeficiente de escorrentía y señal de El Niño 1982–83, 1997–98 y 2015–16; lectura de la bitácora | `expediente_P2p5_….csv`, balance mensual | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso5_balance_hidrico.ipynb) |
-| Cierre | Ficha de síntesis del capítulo 2 y expediente acumulado de la cuenca | `expediente_<cuenca>_<estudiante>.csv`, ficha PDF | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_ficha_capitulo2.ipynb) |
+| Práctica | Tema | Produce | Cuaderno | Guía |
+|---|---|---|---|---|
+| 2 · paso 1 | Precipitación media 1995–2014: media aritmética, Thiessen e isoyetas; serie anual y hietogramas | `expediente_P2p1_….csv`, pesos y polígonos de Thiessen, figuras `P2p1_…` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso1_precipitacion_media.ipynb) | [Guía](guias/P2_paso1_precipitacion_media.md) |
+| 2 · paso 2 | Lluvia de diseño: máximos anuales 1995–2014, Gumbel (P₁₀ a mano), Kolmogorov–Smirnov, curvas IDF y hietogramas de 24 h para T = 10, 25 y 100 años | `expediente_P2p2_….csv`, hietogramas de diseño, tabla IDF | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso2_lluvia_diseno.ipynb) | [Guía](guias/P2_paso2_lluvia_diseno.md) |
+| 2 · paso 3 | Número de curva ponderado según suelos y cobertura (CN a mano), AMC I–III y lluvia efectiva para T = 10, 25 y 100 años | `expediente_P2p3_….csv`, mapa de CN, hietogramas efectivos | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso3_numero_curva.ipynb) | [Guía](guias/P2_paso3_numero_curva.md) |
+| 2 · paso 4 | Caudal pico e hidrograma triangular **resueltos a mano** en la [hoja de cálculo](hojas/P2_paso4_hoja_hidrograma.pdf); el cuaderno revisa y compara con convolución, método racional y crecidas registradas | `expediente_P2p4_….csv`, hidrogramas | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso4_hidrograma_triangular.ipynb) | [Guía](guias/P2_paso4_hidrograma_triangular.md) |
+| 2 · paso 5 | Balance hídrico anual y mensual (P − Q), coeficiente de escorrentía y señal de El Niño 1982–83, 1997–98 y 2015–16; lectura de la bitácora | `expediente_P2p5_….csv`, balance mensual | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_paso5_balance_hidrico.ipynb) | [Guía](guias/P2_paso5_balance_hidrico.md) |
+| Cierre | Ficha de síntesis del capítulo 2 y expediente acumulado de la cuenca | `expediente_<cuenca>_<estudiante>.csv`, ficha PDF | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P2_ficha_capitulo2.ipynb) | [Guía](guias/P2_ficha_capitulo2.md) |
 
 Los pasos 2 a 5 repiten, sin gráficos, los cálculos de los pasos anteriores (Thiessen, Gumbel, CN), así que cada
 cuaderno funciona solo; usa la misma `CUENCA`, `USAR_MI_CUENCA` y `RADIO_KM` en todos. Todo se calcula sobre la **cuenca de trabajo de la Unidad I**: con `USAR_MI_CUENCA = True` (valor por defecto) el cuaderno pide subir el `.gpkg` del paso 2 de la Práctica 1, y `CUENCA` es la cuenca oficial que la contiene. El paso 4 necesita tu
@@ -57,10 +60,10 @@ La Práctica 3 se hace en **HEC-HMS** (gratuito, funciona sin internet). Dos cua
 lo que escribes en HEC-HMS y otro analiza lo que HEC-HMS te devuelve. Entre los dos viaja un libro de Excel,
 `HMS_<cuenca>_<estudiante>.xlsx`, que también es tu **registro de simulaciones**.
 
-| Cuaderno | Qué hace | Produce | Cuaderno |
-|---|---|---|---|
-| Insumos | Divide tu cuenca en subcuencas y tramos; calcula área, CN, Ia y retardo de cada subcuenca, Muskingum K y X, las tormentas de diseño de 10, 25 y 100 años, el intervalo de cálculo, el evento de calibración y los valores de sensibilidad; trae la guía paso a paso para HEC-HMS | Libro `HMS_….xlsx`, esquema del modelo, mapas para HEC-HMS (`mapa_hms_….zip`), `expediente_P3_insumos_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_insumos_hec_hms.ipynb) |
-| Análisis | Lee las simulaciones pegadas en el libro: HEC-HMS frente al hidrograma de la Unidad II, diseño y tránsito, calibración (NSE, RMSE, PBIAS), sensibilidad y, en la sesión 3.4, separación del flujo base y BFI con el caudal diario de la hoja `Caudal_diario` | Figuras `P3r_…`, `expediente_P3_resultados_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_analisis_resultados_hec_hms.ipynb) |
+| Cuaderno | Qué hace | Produce | Cuaderno | Guía |
+|---|---|---|---|---|
+| Insumos | Divide tu cuenca en subcuencas y tramos; calcula área, CN, Ia y retardo de cada subcuenca, Muskingum K y X, las tormentas de diseño de 10, 25 y 100 años, el intervalo de cálculo, el evento de calibración y los valores de sensibilidad; trae la guía paso a paso para HEC-HMS | Libro `HMS_….xlsx`, esquema del modelo, mapas para HEC-HMS (`mapa_hms_….zip`), `expediente_P3_insumos_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_insumos_hec_hms.ipynb) | [Guía](guias/P3_insumos_hec_hms.md) |
+| Análisis | Lee las simulaciones pegadas en el libro: HEC-HMS frente al hidrograma de la Unidad II, diseño y tránsito, calibración (NSE, RMSE, PBIAS), sensibilidad y, en la sesión 3.4, separación del flujo base y BFI con el caudal diario de la hoja `Caudal_diario` | Figuras `P3r_…`, `expediente_P3_resultados_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_analisis_resultados_hec_hms.ipynb) | [Guía](guias/P3_analisis_resultados_hec_hms.md) |
 
 El cuaderno de insumos necesita el ZIP del paso 2 de la Práctica 1 (tu cuenca de trabajo). El de análisis se puede
 ejecutar después de cada paso: las hojas que aún estén vacías se saltan.

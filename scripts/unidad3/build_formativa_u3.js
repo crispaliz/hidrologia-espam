@@ -1,5 +1,5 @@
-// Genera la guía de la formativa U3 en Word y en Markdown a partir de formativa_u3_contenido.js.
-// Uso: node scripts/unidad3/build_formativa_u3.js <salida.docx> <salida.md>
+// Genera la guía de la formativa U3 en Markdown (guias/) y en Word (para el PDF del aula virtual; el Word no va al repositorio).
+// Uso: node scripts/unidad3/build_formativa_u3.js /tmp/formativa_U3_hec_hms.docx guias/formativa_U3_hec_hms.md
 const fs = require("fs");
 const path = require("path");
 const {

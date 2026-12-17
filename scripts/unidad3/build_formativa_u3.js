@@ -14,10 +14,12 @@ const AZUL = "1F4E79", GRIS = "D9E2F3";
 
 // **negrita** y `código` → runs
 function runs(texto, base = {}) {
+  texto = texto.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
   const out = [];
-  for (const parte of texto.split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
+  for (const parte of texto.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/)) {
     if (!parte) continue;
     if (parte.startsWith("**")) out.push(new TextRun({ ...base, text: parte.slice(2, -2), bold: true }));
+    else if (parte.length > 2 && parte.startsWith("*")) out.push(new TextRun({ ...base, text: parte.slice(1, -1), italics: true }));
     else if (parte.startsWith("`")) out.push(new TextRun({ ...base, text: parte.slice(1, -1), font: "Consolas" }));
     else out.push(new TextRun({ ...base, text: parte }));
   }
@@ -57,7 +59,8 @@ for (const [tipo, a, b, c] of BLOQUES) {
   if (tipo === "h1") hijos.push(new Paragraph({ heading: HeadingLevel.TITLE, children: runs(a) }));
   else if (tipo === "h2") hijos.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: runs(a) }));
   else if (tipo === "h3") hijos.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: runs(a) }));
-  else if (tipo === "p") hijos.push(new Paragraph({ children: runs(a) }));
+  else if (tipo === "p" || tipo === "docx") hijos.push(new Paragraph({ children: runs(a) }));
+  else if (tipo === "hr") hijos.push(new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "8EA9DB", space: 1 } }, children: [] }));
   else if (tipo === "bul") a.forEach(t => hijos.push(new Paragraph({ numbering: { reference: "vinetas", level: 0 }, children: runs(t) })));
   else if (tipo === "num") { lista++; a.forEach(t => hijos.push(new Paragraph({ numbering: { reference: "numeros", level: 0, instance: lista }, children: runs(t) }))); }
   else if (tipo === "table") { hijos.push(tabla(a, b, c)); hijos.push(new Paragraph({ spacing: { before: 0, after: 60 }, children: [] })); }
@@ -102,7 +105,8 @@ for (const [tipo, a, b] of BLOQUES) {
   if (tipo === "h1") md.push(`# ${a}\n`);
   else if (tipo === "h2") md.push(`## ${a}\n`);
   else if (tipo === "h3") md.push(`### ${a}\n`);
-  else if (tipo === "p") md.push(`${a}\n`);
+  else if (tipo === "p" || tipo === "md") md.push(`${a}\n`);
+  else if (tipo === "hr") md.push("---\n");
   else if (tipo === "bul") md.push(a.map(t => `- ${t}`).join("\n") + "\n");
   else if (tipo === "num") md.push(a.map((t, i) => `${i + 1}. ${t}`).join("\n") + "\n");
   else if (tipo === "table") md.push([`| ${a.map(esc).join(" | ")} |`, `|${a.map(() => "---").join("|")}|`,

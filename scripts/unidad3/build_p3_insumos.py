@@ -37,7 +37,7 @@ comparar con lo que calculaste en la Unidad II.
 **Trabajo formativo (2 puntos):** se hace **solo con las corridas de HEC-HMS** (T10, T25, T100 y el evento). Entrega en el
 aula virtual, hasta el **miércoles 23 de diciembre de 2026 a las 23:59**, el borrador del capítulo 3 en PDF, este libro
 `HMS_<cuenca>_<estudiante>.xlsx` con el registro de simulaciones completo y la carpeta del proyecto de HEC-HMS en ZIP.
-El cuaderno de análisis ya no se pide. Detalles y rúbrica: [guía de la formativa](https://github.com/crispaliz/hidrologia-espam/blob/main/formativas/U3_formativa_HEC-HMS.md).
+El cuaderno de análisis ya no se pide. Detalles y rúbrica: [guía de la formativa](https://github.com/crispaliz/hidrologia-espam/blob/main/guias/formativa_U3_hec_hms.md).
 
 Los bloques **A a D** preparan tu cuenca (librerías, configuración, datos y relieve). Después, el cuaderno sigue
 el orden de los pasos 1 a 6 y termina con el libro de Excel y la guía de HEC-HMS.
@@ -1080,7 +1080,7 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
 
 **Trabajo formativo (2 puntos):** solo con las corridas de HEC-HMS, entrega en el aula virtual, **hasta el miércoles 23 de
 diciembre de 2026 a las 23:59**, el borrador del capítulo 3 (PDF), este libro con el registro de simulaciones completo y
-la carpeta del proyecto de HEC-HMS en ZIP. Detalles y rúbrica: [guía de la formativa](https://github.com/crispaliz/hidrologia-espam/blob/main/formativas/U3_formativa_HEC-HMS.md).
+la carpeta del proyecto de HEC-HMS en ZIP. Detalles y rúbrica: [guía de la formativa](https://github.com/crispaliz/hidrologia-espam/blob/main/guias/formativa_U3_hec_hms.md).
 
 ### Sesión 3.4 · Flujo base y cierre del capítulo 3
 No se usa HEC-HMS. El cuaderno de análisis separa el flujo base del caudal diario real de tu cuenca (hoja

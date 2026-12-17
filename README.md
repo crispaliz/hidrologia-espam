@@ -69,7 +69,7 @@ Los dos cuadernos y la guía de HEC-HMS siguen los pasos 1 a 6 de la Práctica 3
 
 **Trabajo formativo de la Unidad III (2 puntos), hasta el miércoles 23 de diciembre de 2026, 23:59:** se hace solo con
 las corridas de HEC-HMS (T10, T25, T100 y el evento); el cuaderno de análisis ya no se pide. Guía con ejemplos y rúbrica:
-[`formativas/U3_formativa_HEC-HMS.md`](formativas/U3_formativa_HEC-HMS.md) (versión Word: `formativas/U3_formativa_HEC-HMS.docx`).
+[`guias/formativa_U3_hec_hms.md`](guias/formativa_U3_hec_hms.md) (versión Word: `guias/formativa_U3_hec_hms.docx`).
 
 ## El expediente de tu cuenca
 

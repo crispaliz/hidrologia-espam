@@ -1,13 +1,25 @@
 // Contenido de la guía de la formativa U3 (HEC-HMS). Lo usa build_formativa_u3.js para generar el .docx y el .md.
-// Bloques: ["h1"|"h2"|"h3"|"p", texto] · ["bul"|"num", [textos]] · ["table", encabezados, filas, anchos relativos]
+// Bloques: ["h1"|"h2"|"h3"|"p", texto] · ["md", texto] solo en Markdown · ["docx", texto] solo en Word · ["hr"] · ["bul"|"num", [textos]] · ["table", encabezados, filas, anchos relativos]
 //          ["no", texto] · ["si", texto] (ejemplos «Así no» / «Así sí») · ["nota", texto]
-// En el texto, **negrita** y `código`.
+// En el texto, **negrita**, `código` y [enlaces](destino) (en Word queda solo el texto).
 
 module.exports = [
-["h1", "Guía del trabajo formativo de la Unidad III · Capítulo 3: modelación de la cuenca con HEC-HMS"],
-["p", "Hidrología (1CIA-502) · Ingeniería Ambiental · ESPAM MFL · Docente: Ing. Cristian Paliz Acosta, MSc."],
+["h1", "Guía · Trabajo formativo de la Unidad III — Capítulo 3 con HEC-HMS"],
+["md", "[← Índice de guías](README.md) · Se hace en **HEC-HMS** con el libro `HMS_<cuenca>_<estudiante>.xlsx` del [cuaderno de insumos](P3_insumos_hec_hms.md) · Hidrología (1CIA-502), ESPAM MFL · Docente: Ing. Cristian Paliz Acosta, MSc."],
+["docx", "Hidrología (1CIA-502) · Ingeniería Ambiental · ESPAM MFL · Docente: Ing. Cristian Paliz Acosta, MSc. · Versión en línea: github.com/crispaliz/hidrologia-espam (carpeta guias)"],
+["p", "**Pregunta que responde:** ¿qué crecidas produce mi cuenca para 10, 25 y 100 años, qué tan bien reproduce el modelo una crecida real y por qué salen esos resultados?"],
+["p", "**Alimenta:** capítulo 3, apartados 3.1 a 3.5."],
+["p", "**Entrega:** **miércoles 23 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual. **Vale:** 2 puntos, formativo (vuelve con observaciones). **Tiempo aproximado:** 2 a 3 horas para sacar resultados y escribir, con las corridas ya hechas."],
+["hr"],
 
-["h2", "1. Qué se entrega y cuándo"],
+["h2", "1. Antes de empezar"],
+["table", ["Necesitas", "De dónde sale"], [
+  ["HEC-HMS 4.x con tu proyecto armado (modelos `Agregado`, `Semidistribuido` y `Semidistribuido_Evento`)", "Pasos 1 a 5 de la Práctica 3 en clase, con la guía del final del [cuaderno de insumos](P3_insumos_hec_hms.md)"],
+  ["Libro `HMS_<cuenca>_<estudiante>.xlsx` (hojas Datos, Subcuencas, Tramos, Lluvia_diseno, Evento, Referencia_U2, Registro)", "ZIP del [cuaderno de insumos](P3_insumos_hec_hms.md)"],
+  ["Tu capítulo 2: P24 de 10, 25 y 100 años y Qp del hidrograma triangular", "[Lluvia de diseño](P2_paso2_lluvia_diseno.md) e [hidrograma triangular](P2_paso4_hidrograma_triangular.md); también en la hoja Referencia_U2"],
+  ["Excel o Google Sheets", "Para la tabla de síntesis, los indicadores del evento y los gráficos conjuntos"],
+], [5, 5]],
+["h3", "Qué entregas"],
 ["p", "Entregas el **borrador del capítulo 3 de tu cuenca**: las gráficas y tablas que salen de tus corridas en HEC-HMS, una tabla que resume e interpreta esas salidas y tu análisis debajo de cada una. Vale **2 puntos** y es formativo: el docente lo devuelve con observaciones para que las corrijas en el capítulo final."],
 ["p", "**Fecha límite: miércoles 23 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual."],
 ["table", ["Qué subes", "Formato y nombre", "Para qué sirve"], [
@@ -18,7 +30,7 @@ module.exports = [
 ["p", "Si trabajas en pareja, sube **una sola entrega** con los nombres de los dos en la portada y en el nombre del archivo."],
 ["nota", "**Qué cambió respecto a lo anunciado.** El segundo cuaderno de Colab (`P3_analisis_resultados_hec_hms`) **ya no se pide** y no resta puntos. Todo lo que hacía ese cuaderno lo sacas ahora directamente de HEC-HMS y del libro de Excel, con los pasos de esta guía. La fecha de entrega se adelantó al **23 de diciembre**."],
 
-["h2", "2. Las corridas que necesitas"],
+["h3", "Las corridas que necesitas"],
 ["p", "Usa los nombres exactos de la hoja **Registro** de tu libro. Si alguna corrida no la tienes, hazla antes de escribir: cada una toma pocos minutos una vez armado el modelo."],
 ["table", ["Simulación (Simulation Run)", "Basin Model · Meteorologic Model · Control", "Para qué apartado", "¿Obligatoria?"], [
   ["`P4_T10`, `P4_T25`, `P4_T100`", "`Semidistribuido` · `Diseno_T10`, `Diseno_T25`, `Diseno_T100` · `Control_Diseno`", "3.3 (y `P4_T25` también en 3.2)", "Sí, las tres"],
@@ -29,7 +41,7 @@ module.exports = [
   ["`P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20`", "`Semidistribuido` · `Diseno_T25` · `Control_Diseno`", "Recuadro opcional en 3.5", "Opcional: no suma ni resta"],
 ], [3, 4, 2, 2]],
 
-["h2", "3. Cómo sacar de HEC-HMS las gráficas y los datos"],
+["h2", "2. Cómo sacar los resultados de HEC-HMS"],
 ["p", "Todo sale de la pestaña **Results** del panel izquierdo de HEC-HMS. Para cada corrida haz siempre lo mismo:"],
 ["num", [
   "Abre **Results** → la corrida (por ejemplo `P4_T25`) → el elemento **`Salida`**.",
@@ -52,7 +64,18 @@ module.exports = [
 ], [3, 3, 4]],
 ["p", "**Cómo hacer el gráfico en Excel en 5 pasos:** (1) en la hoja de la corrida, inserta una columna nueva con las **horas desde el inicio** (`=(fila − primera fila)·Δt/60`, con Δt en minutos de la hoja **Datos**); (2) selecciona esa columna y la de *Outflow*; (3) **Insertar → Dispersión con líneas**; (4) para añadir otra corrida: clic derecho en el gráfico → **Seleccionar datos → Agregar**, y eliges las columnas de la otra hoja; (5) pon títulos de ejes con unidades: «Tiempo desde el inicio de la lluvia (h)» y «Caudal (m³/s)»."],
 
-["h2", "4. La tabla que resume e interpreta tus corridas"],
+["h2", "3. Qué obtienes de cada corrida y cómo leerlo"],
+["table", ["Corrida", "Resultado de HEC-HMS", "Cómo leerlo", "Va a"], [
+  ["Modelo (`Semidistribuido`)", "Esquema del Basin Model y parámetros de cada elemento", "Cada subcuenca tiene su CN y su retardo; el tramo retrasa y aplana. Revisa que todo termine en `Salida`", "3.1"],
+  ["`P3_T25_agregado` y `P4_T25`", "Hidrograma de `Salida`; Qp, hora del pico y volumen", "Compáralos con el triangular de la hoja Referencia_U2: la diferencia sale de la forma de la tormenta y del hidrograma unitario, no de un error", "3.2"],
+  ["`P4_T10`, `P4_T25`, `P4_T100`", "Tres hidrogramas; Summary Table de cada uno", "El pico crece más rápido que la lluvia y C aumenta con T: lo explica la abstracción inicial Ia del CN", "3.3 (Tabla 3.2)"],
+  ["`P4_T25`, una subcuenca", "Graph con lluvia, pérdidas y caudal", "Al inicio casi toda la lluvia se pierde; cuando se agota Ia, escurre la mayor parte. Ahí se ve el CN trabajando", "3.3"],
+  ["`P4_T25`, Global Summary y tramo", "Pico y hora en cada subcuenca, tramo y unión", "Qué subcuenca aporta más al pico; cuánto atenúa y retrasa el tramo (entrada frente a salida)", "3.3"],
+  ["`P5_evento_inicial`", "Graph de `Salida` con el caudal observado; pico y volumen observados y simulados", "Con parámetros a priori: ¿el modelo exagera o se queda corto? ¿El error está en el volumen o en el momento del pico?", "3.4"],
+  ["`P5_calib_1` en adelante", "Lo mismo para cada cambio de CN o retardo", "El CN mueve sobre todo el volumen; el retardo mueve el momento y la forma del pico, no el volumen", "3.4"],
+  ["`P6_…` (opcional)", "Qp de 25 años con CN ±10 % y retardo ±20 %", "¿A cuál parámetro es más sensible el pico? Ese es el que más conviene medir bien", "Recuadro en 3.5"],
+], [3, 3, 5, 1.6]],
+["h3", "La tabla que resume e interpreta tus corridas (Tabla 3.2)"],
 ["p", "Esta tabla es el centro del capítulo: junta las salidas de HEC-HMS con cuatro números **que calculas tú** y que obligan a interpretar. Va en el apartado 3.3 (Tabla 3.2). Los datos de lluvia (P24) están en la hoja **Lluvia_diseno** o en tu capítulo 2; el área en la hoja **Datos**."],
 ["table", ["Dato", "De dónde sale", "Fórmula en Excel (ejemplo)", "Qué pregunta responde"], [
   ["Caudal pico Qp (m³/s)", "Summary Table de `Salida`", "—", "¿Cuánta agua pasa en el peor momento?"],
@@ -84,7 +107,8 @@ module.exports = [
 ["p", "**Para el NSE a mano:** el caudal observado es diario. Haz una tabla pequeña con una fila por día del evento: en una columna el caudal observado de ese día (hoja **Evento**) y en otra el **promedio** del caudal simulado de ese mismo día (promedia las filas de la hoja de la corrida que caen en esa fecha; con `=PROMEDIO(...)` sobre ese rango). Con 8 a 15 días basta."],
 ["nota", "**No se califica llegar a un NSE alto.** Con caudales diarios, un NSE mayor que 0,5 muchas veces no es posible. Se califica el **procedimiento**: que cambies una cosa a la vez, que anotes qué cambiaste y qué pasó, y que expliques por qué el modelo no puede acercarse más."],
 
-["h2", "5. Estructura del capítulo 3"],
+["h2", "4. Cómo usarlo en el capítulo 3"],
+["h3", "Estructura del capítulo"],
 ["p", "Entre **8 y 12 páginas** con figuras. El capítulo sigue a los capítulos 1 y 2 de la misma cuenca: usa sus mismos números (área, tc, CN, P24, Qp triangular)."],
 ["table", ["Apartado", "Qué va", "Pregunta que responde tu análisis"], [
   ["Entrada (5 a 8 líneas)", "Qué pregunta responde el capítulo, con qué herramienta (HEC-HMS, versión) y con qué datos (lluvia de diseño del capítulo 2, evento observado y su fuente)", "¿Para qué sirve modelar esta cuenca?"],
@@ -96,7 +120,7 @@ module.exports = [
 ], [3, 5, 4]],
 ["p", "**Referencias** en APA 7: HEC-HMS (U.S. Army Corps of Engineers, Hydrologic Engineering Center), NRCS (número de curva e hidrograma unitario), el método de Muskingum (Chow, Maidment y Mays, *Hidrología aplicada*) y la fuente del caudal observado."],
 
-["h2", "6. Cómo escribir el análisis: dato, comparación, por qué y límite"],
+["h3", "Cómo escribir el análisis: dato, comparación, por qué y límite"],
 ["p", "El análisis va **debajo de cada figura o tabla**, nunca todo junto al final. Cada párrafo tiene de 4 a 7 líneas y cuatro movimientos, en este orden:"],
 ["num", [
   "**Dato:** el número con su unidad, copiado de tu tabla (no de memoria).",
@@ -131,7 +155,24 @@ module.exports = [
   ["3.5", "¿Qué número le darías a un técnico municipal y con qué advertencia? ¿Qué dato mejorarías primero para confiar más en el modelo?", "Tabla 3.2, NSE final, origen de los datos"],
 ], [1.6, 6, 4]],
 
-["h2", "7. Reglas de forma"],
+["h2", "5. Señales de alerta"],
+["table", ["Señal", "Qué significa y qué hacer"], [
+  ["HEC-HMS no corre: error de *Downstream* o de un valor faltante", "Un elemento no está conectado o le falta un parámetro. Lee el mensaje de la ventana de mensajes y revisa ese elemento con la hoja Elementos"],
+  ["El pico de 100 años es menor que el de 25 años, o los tres hidrogramas son iguales", "La corrida usó otro Meteorologic Model: revisa en la Simulation Run que cada una tenga su `Diseno_T…`"],
+  ["El volumen de salida (mm) es mayor que la lluvia P24", "Imposible sin flujo base: revisa el área de las subcuencas y que la lluvia esté en mm"],
+  ["El hidrograma se corta antes de bajar", "La simulación termina antes de tiempo: alarga la hora final de `Control_Diseno`"],
+  ["Tu Qp de 25 años difiere más del 100 % del triangular", "Revisa que CN, área y retardo sean los de la hoja Subcuencas; si lo son, la diferencia es real y se explica en 3.2"],
+  ["En el evento no aparece la curva observada", "Falta asignar **Observed Flow: Q_observado** en la unión `Salida` (pestaña *Options*)"],
+  ["Calibrando, el NSE baja", "El último cambio fue en la dirección equivocada o fue demasiado grande: vuelve al anterior y prueba un cambio menor. Anótalo igual: también es evidencia"],
+  ["Los números del texto no coinciden con el Registro", "Copia siempre desde el Registro, no de la pantalla ni de memoria"],
+], [4, 6]],
+["h2", "6. Qué pasa después"],
+["bul", [
+  "El docente devuelve el borrador con observaciones codificadas (por ejemplo, 3.4-a). Las corriges en el capítulo 3 final del Compendio hidrológico.",
+  "En la sesión 3.4 se añaden los apartados de flujo base y el cierre del capítulo 3, con la hoja **Caudal_diario** de tu libro.",
+  "Lo que aprendiste aquí (CN, retardo, tránsito, calibración) entra en la lección escrita de la unidad.",
+]],
+["h2", "7. Reglas de forma y lista de control"],
 ["bul", [
   "**Números:** coma decimal, espacio para los miles (1 204,7 km²), unidad en cada valor, redondeo coherente (caudal en m³/s enteros, volumen en mm enteros, C y NSE con dos decimales).",
   "**Figuras y tablas:** numeradas por apartado (Figura 3.4, Tabla 3.2), con un título que diga el hallazgo («Figura 3.4. El pico de 100 años duplica al de 10 años con solo 42 % más lluvia») y la fuente debajo («Fuente: elaboración propia con HEC-HMS 4.x, corrida `P4_T100`»).",
@@ -142,7 +183,7 @@ module.exports = [
   "**Copia entre compañeros:** dos capítulos de la misma cuenca pueden tener números parecidos, pero no el mismo análisis. Párrafos iguales se califican con cero en el criterio correspondiente para ambos.",
 ]],
 
-["h2", "8. Lista de control antes de entregar"],
+["h3", "Lista de control antes de entregar"],
 ["bul", [
   "Corrí `P4_T10`, `P4_T25`, `P4_T100`, `P5_evento_inicial` y al menos dos calibraciones, y cada una tiene su fila llena en **Registro**.",
   "Pegué la Time-Series Table de cada corrida en su hoja del libro.",
@@ -153,7 +194,7 @@ module.exports = [
   "Comprimí la carpeta completa del proyecto de HEC-HMS y la subí con el PDF y el libro.",
 ]],
 
-["h2", "9. Rúbrica del trabajo formativo (2 puntos)"],
+["h2", "8. Rúbrica del trabajo formativo (2 puntos)"],
 ["p", "Seis criterios. Cada nivel tiene un puntaje fijo: **Logrado** = 100 %, **Satisfactorio** = 75 %, **En desarrollo** = 40 %, **Inicial** = 0. La nota es la suma. Cada criterio vuelve con al menos una observación concreta. Cuando un trabajo queda entre dos niveles, se asigna el superior."],
 ["table", ["Criterio (puntaje)", "Logrado", "Satisfactorio", "En desarrollo", "Inicial"], [
   ["1. Corridas y evidencia en HEC-HMS (0,30)", "0,30 · Las corridas obligatorias hechas con los nombres de la guía; Registro completo; tablas pegadas en el libro; proyecto de HEC-HMS entregado; los números del capítulo coinciden con el libro", "0,22 · Todo entregado, pero falta una fila del Registro o una tabla pegada, o hay una diferencia menor entre el capítulo y el libro", "0,12 · Falta una corrida obligatoria, o falta el proyecto de HEC-HMS o el libro, o varios números no coinciden", "0 · Sin evidencia de haber corrido el modelo, o resultados de otra cuenca o de un compañero"],

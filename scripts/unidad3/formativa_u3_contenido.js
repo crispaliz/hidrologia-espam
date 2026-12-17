@@ -9,7 +9,7 @@ module.exports = [
 ["docx", "Hidrología (1CIA-502) · Ingeniería Ambiental · ESPAM MFL · Docente: Ing. Cristian Paliz Acosta, MSc. · Versión en línea: github.com/crispaliz/hidrologia-espam (carpeta guias)"],
 ["p", "**Pregunta que responde:** ¿qué crecidas produce mi cuenca para 10, 25 y 100 años, qué tan bien reproduce el modelo una crecida real y por qué salen esos resultados?"],
 ["p", "**Alimenta:** capítulo 3, apartados 3.1 a 3.5."],
-["p", "**Entrega:** **miércoles 23 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual. **Vale:** 2 puntos, formativo (vuelve con observaciones). **Tiempo aproximado:** 2 a 3 horas para sacar resultados y escribir, con las corridas ya hechas."],
+["p", "**Entrega:** **sábado 26 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual. **Vale:** 2 puntos, formativo (vuelve con observaciones). **Tiempo aproximado:** 2 a 3 horas para sacar resultados y escribir, con las corridas ya hechas."],
 ["hr"],
 
 ["h2", "1. Antes de empezar"],
@@ -21,14 +21,14 @@ module.exports = [
 ], [5, 5]],
 ["h3", "Qué entregas"],
 ["p", "Entregas el **borrador del capítulo 3 de tu cuenca**: las gráficas y tablas que salen de tus corridas en HEC-HMS, una tabla que resume e interpreta esas salidas y tu análisis debajo de cada una. Vale **2 puntos** y es formativo: el docente lo devuelve con observaciones para que las corrijas en el capítulo final."],
-["p", "**Fecha límite: miércoles 23 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual."],
+["p", "**Fecha límite: sábado 26 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual."],
 ["table", ["Qué subes", "Formato y nombre", "Para qué sirve"], [
   ["Borrador del capítulo 3 (apartados 3.1 a 3.5)", "PDF: `Cap3_<Cuenca>_<Apellido>.pdf`", "Es lo que se califica con la rúbrica"],
   ["Libro de Excel de la práctica, con la hoja **Registro** llena y las tablas de HEC-HMS pegadas en sus hojas", "`HMS_<cuenca>_<estudiante>.xlsx`", "Permite revisar que tus números salen de tus corridas"],
   ["Carpeta del proyecto de HEC-HMS comprimida (toda la carpeta, con el archivo `.hms` y las subcarpetas)", "ZIP: `HMS_<Cuenca>_<Apellido>.zip`", "Evidencia del trabajo con la herramienta (TAC)"],
 ], [3, 3, 3]],
 ["p", "Si trabajas en pareja, sube **una sola entrega** con los nombres de los dos en la portada y en el nombre del archivo."],
-["nota", "**Qué cambió respecto a lo anunciado.** El segundo cuaderno de Colab (`P3_analisis_resultados_hec_hms`) **ya no se pide** y no resta puntos. Todo lo que hacía ese cuaderno lo sacas ahora directamente de HEC-HMS y del libro de Excel, con los pasos de esta guía. La fecha de entrega se adelantó al **23 de diciembre**."],
+["nota", "**Qué cambió respecto a lo anunciado.** El segundo cuaderno de Colab (`P3_analisis_resultados_hec_hms`) **ya no se pide** y no resta puntos. Todo lo que hacía ese cuaderno lo sacas ahora directamente de HEC-HMS y del libro de Excel, con los pasos de esta guía. La fecha de entrega es el **sábado 26 de diciembre**."],
 
 ["h3", "Las corridas que necesitas"],
 ["p", "Usa los nombres exactos de la hoja **Registro** de tu libro. Si alguna corrida no la tienes, hazla antes de escribir: cada una toma pocos minutos una vez armado el modelo."],

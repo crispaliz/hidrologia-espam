@@ -20,7 +20,7 @@ capítulo 3. Solo necesitas el libro `HMS_<cuenca>_<estudiante>.xlsx` que te dio
 Las hojas que sigan vacías se saltan: ejecuta este cuaderno **al final de cada sesión**, con lo que llevas.
 
 > **Formativa de la Unidad III (2 puntos).** Se hace **solo con las corridas de HEC-HMS**: este cuaderno ya **no se pide**
-> para la formativa y no resta puntos. Entrega, **hasta el miércoles 23 de diciembre de 2026 a las 23:59**, el borrador del
+> para la formativa y no resta puntos. Entrega, **hasta el sábado 26 de diciembre de 2026 a las 23:59**, el borrador del
 > capítulo 3 (PDF), el libro `HMS_<cuenca>_<estudiante>.xlsx` con el Registro completo y la carpeta del proyecto de
 > HEC-HMS en ZIP. Detalles y rúbrica: [guía de la formativa](https://github.com/crispaliz/hidrologia-espam/blob/main/guias/formativa_U3_hec_hms.md). Este cuaderno queda como apoyo opcional.
 

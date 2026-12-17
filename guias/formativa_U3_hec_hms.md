@@ -7,7 +7,7 @@
 
 **Alimenta:** capítulo 3, apartados 3.1 a 3.5.
 
-**Entrega:** **miércoles 23 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual. **Vale:** 2 puntos, formativo (vuelve con observaciones). **Tiempo aproximado:** 2 a 3 horas para sacar resultados y escribir, con las corridas ya hechas.
+**Entrega:** **sábado 26 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual. **Vale:** 2 puntos, formativo (vuelve con observaciones). **Tiempo aproximado:** 2 a 3 horas para sacar resultados y escribir, con las corridas ya hechas.
 
 ---
 
@@ -24,7 +24,7 @@
 
 Entregas el **borrador del capítulo 3 de tu cuenca**: las gráficas y tablas que salen de tus corridas en HEC-HMS, una tabla que resume e interpreta esas salidas y tu análisis debajo de cada una. Vale **2 puntos** y es formativo: el docente lo devuelve con observaciones para que las corrijas en el capítulo final.
 
-**Fecha límite: miércoles 23 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual.
+**Fecha límite: sábado 26 de diciembre de 2026, 23:59**, en la tarea «Trabajo Formativo 1 [RC]» del aula virtual.
 
 | Qué subes | Formato y nombre | Para qué sirve |
 |---|---|---|
@@ -34,7 +34,7 @@ Entregas el **borrador del capítulo 3 de tu cuenca**: las gráficas y tablas qu
 
 Si trabajas en pareja, sube **una sola entrega** con los nombres de los dos en la portada y en el nombre del archivo.
 
-> **Qué cambió respecto a lo anunciado.** El segundo cuaderno de Colab (`P3_analisis_resultados_hec_hms`) **ya no se pide** y no resta puntos. Todo lo que hacía ese cuaderno lo sacas ahora directamente de HEC-HMS y del libro de Excel, con los pasos de esta guía. La fecha de entrega se adelantó al **23 de diciembre**.
+> **Qué cambió respecto a lo anunciado.** El segundo cuaderno de Colab (`P3_analisis_resultados_hec_hms`) **ya no se pide** y no resta puntos. Todo lo que hacía ese cuaderno lo sacas ahora directamente de HEC-HMS y del libro de Excel, con los pasos de esta guía. La fecha de entrega es el **sábado 26 de diciembre**.
 
 ### Las corridas que necesitas
 

@@ -19,10 +19,10 @@ capítulo 3. Solo necesitas el libro `HMS_<cuenca>_<estudiante>.xlsx` que te dio
 
 Las hojas que sigan vacías se saltan: ejecuta este cuaderno **al final de cada sesión**, con lo que llevas.
 
-> **Formativa de la Unidad III (2 puntos).** Se entrega cuando ya corriste **todos** los pasos (1 a 6), **hasta el
-> domingo 27 de diciembre de 2026 a las 23:59**, en el aula virtual: el libro `HMS_<cuenca>_<estudiante>.xlsx` con el Registro
-> completo y el ZIP que descarga el bloque «Expediente del capítulo 3 y descarga». El registro de simulaciones es la
-> evidencia de la TAC.
+> **Formativa de la Unidad III (2 puntos).** Se hace **solo con las corridas de HEC-HMS**: este cuaderno ya **no se pide**
+> para la formativa y no resta puntos. Entrega, **hasta el miércoles 23 de diciembre de 2026 a las 23:59**, el borrador del
+> capítulo 3 (PDF), el libro `HMS_<cuenca>_<estudiante>.xlsx` con el Registro completo y la carpeta del proyecto de
+> HEC-HMS en ZIP. Detalles y rúbrica: [guía de la formativa](https://github.com/crispaliz/hidrologia-espam/blob/main/formativas/U3_formativa_HEC-HMS.md). Este cuaderno queda como apoyo opcional.
 
 ## Los pasos de la Práctica 3, tal como están en el aula virtual
 | Sesión | Paso (aula virtual) | Bloque de este cuaderno | Apartado del capítulo 3 |
@@ -550,7 +550,7 @@ pd.DataFrame({"fecha": QS.index.date, "Q (m³/s)": QS.values, "Flujo base (m³/s
 md(r"""
 ---
 ## Expediente del capítulo 3 y descarga
-Ejecútalo al final de cada sesión: junta lo que ya tengas. El ZIP de la formativa es el que descargas después del paso 6.
+Ejecútalo al final de cada sesión: junta lo que ya tengas. Para la formativa ya no se pide este ZIP (ver la guía de la formativa).
 """)
 code(r'''
 fu = "HEC-HMS · simulaciones del estudiante"; exp = []

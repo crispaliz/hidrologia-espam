@@ -34,9 +34,10 @@ comparar con lo que calculaste en la Unidad II.
 | 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6: CN ±10 % y retardo ±20 % | `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Paso 6 |
 | 3.4 | Separación del flujo base en un hidrograma real de la cuenca y cierre del capítulo 3 | Hoja `Caudal_diario` del libro | — | Sesión 3.4 y cierre |
 
-**Trabajo formativo (2 puntos), sesión 3.3:** con los seis pasos corridos, entrega en el aula virtual, hasta el
-**domingo 27 de diciembre de 2026 a las 23:59**, el libro `HMS_<cuenca>_<estudiante>.xlsx` con el registro de
-simulaciones completo y el ZIP del cuaderno de análisis.
+**Trabajo formativo (2 puntos):** se hace **solo con las corridas de HEC-HMS** (T10, T25, T100 y el evento). Entrega en el
+aula virtual, hasta el **miércoles 23 de diciembre de 2026 a las 23:59**, el borrador del capítulo 3 en PDF, este libro
+`HMS_<cuenca>_<estudiante>.xlsx` con el registro de simulaciones completo y la carpeta del proyecto de HEC-HMS en ZIP.
+El cuaderno de análisis ya no se pide. Detalles y rúbrica: [guía de la formativa](https://github.com/crispaliz/hidrologia-espam/blob/main/formativas/U3_formativa_HEC-HMS.md).
 
 Los bloques **A a D** preparan tu cuenca (librerías, configuración, datos y relieve). Después, el cuaderno sigue
 el orden de los pasos 1 a 6 y termina con el libro de Excel y la guía de HEC-HMS.
@@ -877,7 +878,7 @@ GUIA = pd.DataFrame({"Sesión": ["3.1", "3.1", "3.1", "3.2", "3.2", "3.3", "3.3"
     "Paso 4. Basin Model Semidistribuido (hojas Elementos, Subcuencas y Tramos). Corre P4_T10, P4_T25 y P4_T100; opcional P4_tramo_T25.",
     "Paso 5. Pluviómetro P_evento, caudal Q_observado (hoja Evento), Control_Evento y Basin Model Semidistribuido_Evento con flujo base.",
     "Paso 5. Corre P5_evento_inicial y calibra P5_calib_1 a P5_calib_4 cambiando solo el CN y el lag. Marca con «sí» la final en el Registro.",
-    "Paso 6. Con Diseno_T25: P6_CN_menos10, P6_CN_mas10, P6_Lag_menos20 y P6_Lag_mas20 (hoja Sensibilidad). Formativa hasta el 27 dic, 23:59.",
+    "Paso 6. Con Diseno_T25: P6_CN_menos10, P6_CN_mas10, P6_Lag_menos20 y P6_Lag_mas20 (hoja Sensibilidad). Formativa (solo HEC-HMS) hasta el 23 dic, 23:59.",
     "Sesión 3.4. El cuaderno de análisis separa el flujo base de la hoja Caudal_diario y calcula el BFI para cerrar el capítulo 3."]})
 NOMBRES_HMS = {"Subcuenca": "Nombre (Subbasin)", "Área (km²)": "Area (KM2)", "Aguas abajo": "Downstream", "CN": "Curve Number",
                "Ia (mm)": "Initial Abstraction (MM)", "Impermeable (%)": "Impervious (%)", "Lag (min)": "Lag Time (MIN)"}
@@ -1077,8 +1078,9 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
     los valores originales y haz lo mismo con el retardo (`P6_Lag_menos20`, `P6_Lag_mas20`).
 33. Sube el libro al cuaderno de análisis y mira el **paso 6**.
 
-**Trabajo formativo (2 puntos):** con los seis pasos corridos, entrega en el aula virtual, **hasta el domingo 27 de
-diciembre de 2026 a las 23:59**, este libro con el registro de simulaciones completo y el ZIP del cuaderno de análisis.
+**Trabajo formativo (2 puntos):** solo con las corridas de HEC-HMS, entrega en el aula virtual, **hasta el miércoles 23 de
+diciembre de 2026 a las 23:59**, el borrador del capítulo 3 (PDF), este libro con el registro de simulaciones completo y
+la carpeta del proyecto de HEC-HMS en ZIP. Detalles y rúbrica: [guía de la formativa](https://github.com/crispaliz/hidrologia-espam/blob/main/formativas/U3_formativa_HEC-HMS.md).
 
 ### Sesión 3.4 · Flujo base y cierre del capítulo 3
 No se usa HEC-HMS. El cuaderno de análisis separa el flujo base del caudal diario real de tu cuenca (hoja

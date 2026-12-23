@@ -21,7 +21,7 @@ libro de Excel que también es tu **registro de simulaciones**.
 | Parte | Cuaderno | Empieza con | Termina con |
 |---|---|---|---|
 | **1 · Insumos** (este) | `P3_insumos_hec_hms` | Tu cuenca de la Práctica 1 | **Cinco corridas en HEC-HMS:** `P3_T25_agregado`, `P4_T10`, `P4_T25`, `P4_T100` y `P5_evento_inicial` |
-| **2 · Resultados** | `P3_analisis_resultados_hec_hms` | El ZIP de la carpeta de tu proyecto de HEC-HMS | Dos calibraciones o más, las tormentas de diseño con el modelo calibrado, la sensibilidad y el análisis |
+| **2 · Resultados** | `P3_analisis_resultados_hec_hms` | El ZIP de la carpeta de tu proyecto de HEC-HMS | Dos calibraciones del evento, la tormenta de 25 años con el modelo calibrado, la sensibilidad y el análisis |
 
 **Cuándo se ejecuta:** una sola vez, en la **sesión 3.1**, antes de abrir HEC-HMS. Después solo abres el libro de Excel
 y sigues la **guía de HEC-HMS** del final de este cuaderno, que llega hasta la corrida inicial del evento.
@@ -36,7 +36,7 @@ comparar con lo que calculaste en la Unidad II.
 | 3.1 | **Paso 2.** Configuración del proyecto de la cuenca con los parámetros del capítulo 2 | Paso 2: CN, Ia, retardo, tormentas y control | Proyecto, pluviómetros, modelo agregado, control | — |
 | 3.2 | **Paso 3.** Simulación de la tormenta de 25 años y contraste con el hidrograma triangular del capítulo 2 | Paso 3: hidrogramas del capítulo 2 | Correr `P3_T25_agregado` | Paso 3 |
 | 3.2 | **Paso 4.** Tránsito por el cauce principal en HEC-HMS y simulación de las tormentas de 10 y 100 años | Paso 4: Muskingum K, X y subtramos | Modelo semidistribuido; `P4_T10`, `P4_T100` y `P4_T25` (base del paso 6) | Paso 4 |
-| 3.3 | **Paso 5.** Calibración del modelo con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5: evento, humedad antecedente y flujo base | Parte 1: `P5_evento_inicial`. Parte 2: `P5_calib_1`, `P5_calib_2` y las tormentas con el modelo calibrado | Paso 5: te da los valores de cada calibración |
+| 3.3 | **Paso 5.** Calibración del modelo con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5: evento, humedad antecedente y flujo base | Parte 1: `P5_evento_inicial`. Parte 2: `P5_calib_1`, `P5_calib_2` y `P5_T25_calibrado` | Paso 5: te da los valores de cada calibración |
 | 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6: CN ±10 % y retardo ±20 % | Parte 2: `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Paso 6 |
 | 3.4 | Separación del flujo base en un hidrograma real de la cuenca y cierre del capítulo 3 | Hoja `Caudal_diario` del libro | — | Sesión 3.4 y cierre |
 
@@ -845,7 +845,8 @@ md(r"""
 md(r"""
 ## 6A · Valores para la sensibilidad
 Se cambia **un parámetro a la vez** en el modelo semidistribuido con la tormenta de 25 años: el CN ±10 % (máximo 98)
-y el retardo ±20 %. Así sabrás cuál de los dos manda en el caudal pico de tu cuenca.
+y el retardo ±20 %, siempre a partir de los valores originales. El Ia se recalcula con cada CN: no tiene corrida propia.
+Estos valores **no** son para calibrar: se calibra solo con el evento, y esos valores los da la parte 2. Así sabrás cuál de los dos manda en el caudal pico de tu cuenca.
 """)
 code(r'''
 SENS = SUB[["Subcuenca", "CN", "Lag (min)"]].copy()
@@ -1088,7 +1089,7 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
     perdió la primera hora: vuelve al punto 6.
 31. **File → Save**, **cierra** HEC-HMS y comprime en ZIP la carpeta del proyecto (la que contiene el archivo `.hms`).
 32. Abre el cuaderno de la **parte 2**, `P3_analisis_resultados_hec_hms.ipynb`, y sube ese ZIP. Te dirá con qué valores correr
-    `P5_calib_1` y `P5_calib_2`, luego las tormentas de diseño con el modelo calibrado y, al final, la sensibilidad.
+    `P5_calib_1` y `P5_calib_2`, las cuatro de sensibilidad (hoja **Sensibilidad**, solo con la tormenta de 25 años) y, al final, `P5_T25_calibrado`.
     Si calibras sin ese cuaderno, haz una **copia del Basin Model por cada calibración**, cambia primero el CN (con su Ia) y
     después el retardo, y anota cada cambio en la hoja **Registro**.
 """)

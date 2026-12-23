@@ -878,7 +878,7 @@ _t = [INICIO + pd.Timedelta(hours=k) for k in range(1, DIAS * 24 + 1)]
 HIET_HMS = pd.DataFrame({"Fecha HEC-HMS": [hms(t - pd.Timedelta(minutes=1)) for t in _t],
                          "Hora (fin del intervalo)": [f"{(t - pd.Timedelta(minutes=1)).hour + 1:02d}:00" for t in _t]})
 for T in T_DISENO: HIET_HMS[f"T{T}"] = np.r_[HIET[f"T{T}"].values, np.zeros(DIAS * 24 - 24)]
-GUIA = pd.DataFrame({"Sesión": ["3.1", "3.1", "3.1", "3.2", "3.2", "3.3", "3.3", "3.3", "3.4"], "Paso": [
+GUIA = pd.DataFrame({"Sesión": ["3.1", "3.1", "3.1", "3.2", "3.2", "3.3", "3.3", "3.3", "3.3", "3.4"], "Paso": [
     "Paso 1. Abre HEC-HMS y reconoce sus piezas (Basin Model, Meteorologic Model, Control Specifications, Time-Series Data). Copia a mano el esquema de la hoja Elementos.",
     "Paso 2. File → New (P3_" + CUENCA + ", Metric). Pluviómetros P_T10, P_T25 y P_T100 (hoja Lluvia_diseno). Basin Model Agregado con W_Cuenca (hoja Subcuencas, fila AGREGADO).",
     "Paso 2. Meteorologic Models Diseno_T10, Diseno_T25 y Diseno_T100 (Specified Hyetograph) y Control Specifications Control_Diseno (hoja Control).",
@@ -887,6 +887,7 @@ GUIA = pd.DataFrame({"Sesión": ["3.1", "3.1", "3.1", "3.2", "3.2", "3.3", "3.3"
     "Paso 5. Pluviómetro P_evento, caudal Q_observado (hoja Evento), Control_Evento y Basin Model Semidistribuido_Evento con flujo base.",
     "Paso 5. Corre P5_evento_inicial: aquí termina la parte 1. En la parte 2 (cuaderno de resultados) calibras P5_calib_1, P5_calib_2… cambiando solo el CN y el lag. Marca con «sí» la final en el Registro.",
     "Paso 6. Con Diseno_T25: P6_CN_menos10, P6_CN_mas10, P6_Lag_menos20 y P6_Lag_mas20 (hoja Sensibilidad). Se corre en la parte 2.",
+    "DÓNDE ESTÁ CADA VALOR. En este libro: originales, hoja Subcuencas; CN e Ia del evento inicial, hoja Subcuencas (columnas CN evento e Ia evento); sensibilidad, hoja Sensibilidad. NO están en este libro los de P5_calib_1, P5_calib_2 y P5_T25_calibrado: los da el cuaderno de resultados (bloques 5B y 5C), porque dependen de tu corrida del evento.",
     "Sesión 3.4. El cuaderno de resultados separa el flujo base de la hoja Caudal_diario y calcula el BFI para cerrar el capítulo 3."]})
 NOMBRES_HMS = {"Subcuenca": "Nombre (Subbasin)", "Área (km²)": "Area (KM2)", "Aguas abajo": "Downstream", "CN": "Curve Number",
                "Ia (mm)": "Initial Abstraction (MM)", "Impermeable (%)": "Impervious (%)", "Lag (min)": "Lag Time (MIN)"}

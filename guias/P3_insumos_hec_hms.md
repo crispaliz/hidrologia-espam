@@ -68,7 +68,9 @@ rápida de calibración del paso 5 tarda ≈ 1 min).
 | **Registro** | Una fila por simulación: pico, hora, volumen, qué cambiaste y qué observaste. **Es la evidencia de la TAC** |
 | P3_…, P4_…, P5_…, P6_… | Vacías: ahí pegas la *Time-Series Table* de `Salida` de cada simulación |
 | Caudal_diario | Serie diaria de la sesión 3.4 (flujo base) |
-| Guia | Recordatorio de los pasos |
+| Guia | Recordatorio de los pasos y de dónde está cada valor |
+
+**Los valores de la calibración no están en este libro.** Salen en el cuaderno de la [parte 2](P3_analisis_resultados_hec_hms.md) (bloques 5B y 5C), porque dependen de tu corrida del evento.
 
 ## 4. Cómo trabajar las sesiones con el libro
 

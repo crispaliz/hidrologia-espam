@@ -36,6 +36,19 @@ Son **siete corridas nuevas**. La calibración usa **solo el evento**; la sensib
 - **No calculas nada a mano:** al final del paso 6 está la **hoja de valores**, con el CN, el Ia y el retardo de cada subcuenca
   para cada corrida, lista para copiar en HEC-HMS.
 
+### Qué valor, dónde está
+| Valor | Para qué corrida | Dónde está |
+|---|---|---|
+| CN, Ia y retardo **originales** | `P4_T10`, `P4_T25`, `P4_T100` | Excel de insumos, hoja **Subcuencas** |
+| CN e Ia **del evento** (según la humedad del suelo) | `P5_evento_inicial` | Excel de insumos, hoja **Subcuencas**, columnas *CN evento* e *Ia evento* |
+| CN e Ia de la **calibración 1** y retardo de la **calibración 2** | `P5_calib_1`, `P5_calib_2` | **No están en el Excel.** Cuaderno de la parte 2, bloque 5B |
+| CN, Ia y retardo **calibrados** | `P5_T25_calibrado` | **No están en el Excel.** Cuaderno de la parte 2, bloque 5C |
+| CN ±10 % (con su Ia) y retardo ±20 % | Las cuatro `P6_…` | Excel de insumos, hoja **Sensibilidad**; también en el cuaderno de la parte 2, paso 6 |
+
+Los de calibración no pueden estar en el Excel de insumos: ese libro se genera **antes** de correr HEC-HMS, y ellos salen de comparar tu corrida del
+evento con el caudal del río. El cuaderno de la parte 2 los reúne todos en la **hoja de valores**, al final del paso 6.
+
+### En qué orden
 | Vuelta | Subes el ZIP del proyecto con | Luego corres en HEC-HMS |
 |---|---|---|
 | **1** | Lo de la parte 1: `P4_T10`, `P4_T25`, `P4_T100`, `P5_evento_inicial` (y `P3_T25_agregado`) | `P5_calib_1`, `P5_calib_2` y las cuatro `P6_…` |
@@ -609,7 +622,7 @@ dice hacia dónde mover cada parámetro, uno a la vez.
   sentido, el que acerca tu pico al observado, y es un primer tanteo.
 
 **¿Por qué el CN de `P5_calib_1` no es el que tenías?** Porque calibrar es justamente cambiarlo hasta que el modelo dé el volumen del
-río. El CN original salió de los mapas de suelo y cobertura; el nuevo sale del evento. El cuaderno lo hace en cuatro pasos y
+río. El CN original es el que tenía tu corrida del evento inicial; el nuevo sale de compararla con el río. El cuaderno lo hace en cuatro pasos y
 muestra la tabla:
 1. Compara el volumen simulado con el observado y ve cuánto sobra o falta.
 2. Prueba un **mismo factor** para el CN de todas las subcuencas: CN nuevo = CN original × factor.
@@ -653,12 +666,14 @@ else:
     pt = np.array([INICIAL["elem"][n]["Precipitation Total"] for n in pi_.Subcuenca])
     exceso = lambda f: float(np.average([pe_scs(p, min(c * f, 98)) for p, c in zip(pt, cn0)], weights=ar))
     meta = exceso(1) - (INICIAL["vol"] - vobs)                    # el exceso debe cambiar lo que le sobra o le falta al volumen
-    a_, b_ = 0.70, 1.30
-    for _ in range(60):
-        m_ = (a_ + b_) / 2
-        if exceso(m_) < meta: a_ = m_
-        else: b_ = m_
-    F_CN = (a_ + b_) / 2
+    def buscar_factor(cns, objetivo):
+        a_, b_ = 0.70, 1.30
+        for _ in range(60):
+            m_ = (a_ + b_) / 2
+            if np.average([pe_scs(p, min(c * m_, 98)) for p, c in zip(pt, cns)], weights=ar) < objetivo: a_ = m_
+            else: b_ = m_
+        return (a_ + b_) / 2
+    F_CN = buscar_factor(cn0, meta)
     c1 = CALIBS[0] if CALIBS else None; ref = CAL.loc[(c1 or INICIAL)["nombre"]]
     pico_rel = (ref["Qp simulado (m³/s)"] * (1 if c1 else exceso(F_CN) / exceso(1))) / QOBS.max()       # pico que queda después de cambiar el CN
     desf = ref["Desfase del pico (días)"]; F_LAG = 0.8 if desf > 0 or (desf == 0 and pico_rel < 1) else 1.2
@@ -681,6 +696,18 @@ else:
     print("\n¿De dónde sale el CN de P5_calib_1? CN nuevo = CN original × factor. El factor es el mismo en todas las subcuencas")
     print(f"y se busca hasta que la escorrentía de toda la cuenca baje o suba lo que le falta al volumen: {e0_ @ ar / ar.sum():.1f} − ({INICIAL['vol']:.1f} − {vobs:.1f}) = {meta:.1f} mm.")
     display(DEDONDE.round({"Área (km²)": 1, "Lluvia del evento (mm)": 2, "CN original": 2, "Factor": 4, "CN nuevo": 2, "Escorrentía antes (mm)": 1, "Escorrentía después (mm)": 1}))
+    # ¿Y si el evento hubiera partido de otro CN? Cambia el factor; el CN al que se llega, casi no
+    cd_ = pd.Series(cn_escrito(parametros(BASE)), index=parametros(BASE).Subcuenca).reindex(pi_.Subcuenca).values
+    if not AMC.startswith("II (") and not np.isnan(cd_).any():
+        ca_ = 4.2 * cd_ / (10 - 0.058 * cd_) if AMC.startswith("I (") else 23 * cd_ / (10 + 0.13 * cd_)
+        med = lambda x: np.average(x, weights=ar); f_ = []
+        for q_, c_ in (("CN de diseño (AMC II)", cd_), (f"CN del evento (AMC {AMC})", ca_)):
+            k_ = buscar_factor(c_, meta); f_.append((q_, med(c_), med([pe_scs(p, c) for p, c in zip(pt, c_)]), k_, med(np.minimum(c_ * k_, 98))))
+        PARTIDA = pd.DataFrame(f_, columns=["Si el evento inicial parte del…", "CN medio de partida", "Escorrentía con ese CN (mm)", "Factor", "CN medio al que llega"])
+        tope = any(x < 0.701 or x > 1.299 for x in PARTIDA["Factor"])
+        print("\n¿Importa de qué CN parte el evento inicial? " + ("Aquí sí: uno de los factores llegó al límite de ±30 % y no cierra el volumen." if tope else "Cambia el factor, pero el CN al que se llega es casi el mismo, porque lo fija el volumen del río:")); display(PARTIDA.round({"CN medio de partida": 1, "Escorrentía con ese CN (mm)": 1, "Factor": 3, "CN medio al que llega": 1}))
+        cual = "de diseño" if abs(med(cn0) - med(cd_)) < abs(med(cn0) - med(ca_)) else "del evento"
+        print(f"Tu {INICIAL['nombre']} corrió con CN medio {med(cn0):.1f}: es el {cual}. Dilo así en el apartado 3.4.")
     copiar("P5_calib_1", INICIAL["basin"], "Evento_Calib_1", INICIAL["met"], INICIAL["control"], pi_.Subcuenca, v1, "CN e Ia")
     copiar("P5_calib_2", c1["basin"] if c1 else "Evento_Calib_1", "Evento_Calib_2", INICIAL["met"], INICIAL["control"], pi_.Subcuenca, v2, "solo el retardo")
     print(f"Llevas {len(CALIBS)} calibración(es)." + (" Necesitas al menos dos." if len(CALIBS) < 2 else " Tienes el mínimo; sigue solo si puedes explicar qué mejorarías."))

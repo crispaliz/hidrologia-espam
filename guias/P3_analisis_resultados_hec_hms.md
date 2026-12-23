@@ -47,6 +47,19 @@ Son **siete corridas nuevas**. La calibración usa **solo el evento**; la sensib
 - **No calculas nada a mano:** la **hoja de valores**, al final del paso 6 del cuaderno, trae el CN, el Ia y el retardo de cada
   subcuenca para cada corrida, listos para copiar.
 
+#### Qué valor, dónde está
+
+| Valor | Para qué corrida | Dónde está |
+|---|---|---|
+| CN, Ia y retardo **originales** | `P4_T10`, `P4_T25`, `P4_T100` | Excel de insumos, hoja **Subcuencas** |
+| CN e Ia **del evento** (según la humedad del suelo) | `P5_evento_inicial` | Excel de insumos, hoja **Subcuencas**, columnas *CN evento* e *Ia evento* |
+| CN e Ia de la **calibración 1** y retardo de la **calibración 2** | `P5_calib_1`, `P5_calib_2` | **No están en el Excel.** Cuaderno de la parte 2, bloque 5B |
+| CN, Ia y retardo **calibrados** | `P5_T25_calibrado` | **No están en el Excel.** Cuaderno de la parte 2, bloque 5C |
+| CN ±10 % (con su Ia) y retardo ±20 % | Las cuatro `P6_…` | Excel de insumos, hoja **Sensibilidad**; también en el cuaderno de la parte 2, paso 6 |
+
+Los de calibración no pueden estar en el Excel de insumos: ese libro se genera **antes** de correr HEC-HMS, y ellos salen de comparar tu corrida del
+evento con el caudal del río. El cuaderno de la parte 2 los reúne todos en la **hoja de valores**, al final del paso 6.
+
 **Orden.** Primera vuelta: corre las dos calibraciones y las cuatro de sensibilidad, y sube el ZIP. Segunda vuelta: con tu
 calibración final, el bloque 5C te da los valores de `P5_T25_calibrado`; córrela y sube el ZIP por última vez.
 
@@ -169,6 +182,17 @@ Estas corridas **aún no están hechas** en HEC-HMS: la tabla dice con qué valo
 
 El río dio 20,0 mm: el volumen queda cerrado. **No es el −10 % de la sensibilidad** (66,94 / 61,60 / 65,33): ese porcentaje es fijo y solo sirve
 para ver cuánto se mueve el pico de T25. El −7,5 % es lo que pidió este evento; en otra cuenca saldrá otro número.
+
+**¿Y si el evento parte de otro CN?** El factor multiplica el CN que tenía **tu corrida del evento inicial**. El evento del Carrizal se corrió
+con el CN de diseño (AMC II). El Excel de insumos trae además el *CN evento*, más alto, porque los 5 días previos fueron húmedos (AMC III). El factor cambia,
+pero se llega casi al mismo CN, porque lo fija el volumen del río. Es un cálculo con la fórmula del CN, no una corrida de HEC-HMS:
+
+| Si el evento inicial parte del… | CN medio de partida | Escorrentía (mm) | Factor | CN medio al que llega |
+|---|---|---|---|---|
+| CN de diseño (AMC II), como en este ejemplo | 71,0 | 26,9 | 0,925 | 65,7 |
+| CN del evento (AMC III), el de la columna *CN evento* | 84,9 | 50,8 | 0,774 | 65,7 |
+
+Para el apartado 3.4: la lluvia previa sugería un CN alto y el río pidió uno bajo. En este evento la humedad antecedente no explica el volumen.
 
 **De dónde sale lo demás.** *Retardo de `P5_calib_2`:* baja 20 %, porque con ese CN el pico quedaría bajo. Ese segundo valor es **provisional**: el
 evento se corrió con un intervalo de 1 día y hay que repetirlo con 15 minutos o 1 hora. *Sensibilidad, a mano para la subcuenca Baja:*

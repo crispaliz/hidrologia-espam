@@ -51,7 +51,7 @@ rápida de calibración del paso 5 tarda ≈ 1 min).
 | 3A · Referencia U2 | Triangular a mano y convolución de 24 h recalculados (hoja *Referencia_U2*) | Si difieren más de 10 % de tu cap. 2, explica por qué (otra área o tc) | 3.2 |
 | 4A · Muskingum | K, X y subtramos (hoja *Tramos*); ejemplo de tránsito a mano con C0, C1, C2 | El tramo **retrasa** y **atenúa** el pico; el ejemplo muestra 38 % de atenuación y 2 h de retraso | 3.3 |
 | 5A · Evento | Tabla de eventos candidatos, `P3_04_evento_calibracion.png`, AMC, CN del evento, flujo base | **NSE alcanzable** = el mejor NSE diario posible cambiando solo CN y retardo: es tu meta realista, no 1,0. Si el caudal es de GEOGloWS, es un «evento provisto»: decláralo | 3.4 |
-| 6A · Sensibilidad | CN ±10 % y retardo ±20 % (hoja *Sensibilidad*) | Valores a escribir en el paso 6 | 3.5 |
+| 6A · Sensibilidad | CN ±10 % y retardo ±20 % (hoja *Sensibilidad*) | Valores del paso 6, solo con la tormenta de 25 años. No son para calibrar | 3.5 |
 | Libro y ZIP | `HMS_….xlsx`, `mapa_hms_….zip`, `modelo_….gpkg`, `expediente_P3_insumos_….csv` | Ver tabla del libro abajo | Todo el cap. 3 |
 
 ### Las hojas del libro `HMS_<cuenca>_<estudiante>.xlsx`

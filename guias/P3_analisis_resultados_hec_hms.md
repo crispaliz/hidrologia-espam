@@ -26,21 +26,47 @@
 5. Vuelve a comprimir y a subir la carpeta **completa** del proyecto. Repite hasta que la lista diga «nada obligatorio».
 6. Descarga el ZIP del último bloque.
 
-### 2.1 Las corridas que debes generar en HEC-HMS
+### 2.1 Qué valores usas y en qué corrida
 
-| Vuelta | Corrida | ¿Obligatoria? | Qué cambias | De dónde salen los valores |
-|---|---|---|---|---|
-| Parte 1 | `P4_T10`, `P4_T25`, `P4_T100`, `P5_evento_inicial` | Sí | Nada: valores de tu libro | Parte 1 |
-| Parte 1 | `P3_T25_agregado` | Recomendada | Toda la cuenca como una subcuenca | Parte 1 |
-| 1 | `P5_calib_1` | **Sí** | Solo el **CN** (con su Ia) | Bloque 5B |
-| 1 | `P5_calib_2` | **Sí** | El CN de `P5_calib_1` y el **retardo** | Bloque 5B |
-| 2 | `P5_T25_calibrado` | **Sí** | CN y retardo de diseño, corregidos | Bloque 5C |
-| 2 | `P5_T10_calibrado`, `P5_T100_calibrado` | Recomendadas | Lo mismo | Bloque 5C |
-| 2 | `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Recomendadas | Un parámetro a la vez | Paso 6 |
+Son **siete corridas nuevas**. La calibración usa **solo el evento**; la sensibilidad usa **solo la tormenta de 25 años**.
 
-**Para cada corrida nueva:** clic derecho en el Basin Model → *Create Copy* → escribe los valores → en el Meteorologic Model, *Basins* →
-**Include Subbasins: Yes** para la copia → *Compute → Create Compute → Simulation Run*. Una **copia por corrida**: si editas el mismo modelo,
-HEC-HMS borra los valores anteriores y el cuaderno ya no puede leer tu retardo.
+| Para qué | Corrida nueva | Tormenta | Copias este Basin Model | Qué cambias | Qué dejas igual | De dónde sale el valor |
+|---|---|---|---|---|---|---|
+| **Calibrar** | `P5_calib_1` | Evento | `Semidistribuido_Evento` | CN, con su Ia | Retardo | Bloque 5B: comparar con el caudal observado |
+| **Calibrar** | `P5_calib_2` | Evento | `Evento_Calib_1` | Retardo | CN e Ia de `P5_calib_1` | Bloque 5B: comparar con el caudal observado |
+| **Aplicar** | `P5_T25_calibrado` | T25 | `Semidistribuido` | CN, Ia y retardo calibrados | Todo lo demás | Bloque 5C |
+| **Sensibilidad** | `P6_CN_menos10` | T25 | `Semidistribuido` | CN **−10 %**, con su Ia | Retardo original | Paso 6 |
+| **Sensibilidad** | `P6_CN_mas10` | T25 | `Semidistribuido` | CN **+10 %**, con su Ia | Retardo original | Paso 6 |
+| **Sensibilidad** | `P6_Lag_menos20` | T25 | `Semidistribuido` | Retardo **−20 %** | CN e Ia originales | Paso 6 |
+| **Sensibilidad** | `P6_Lag_mas20` | T25 | `Semidistribuido` | Retardo **+20 %** | CN e Ia originales | Paso 6 |
+
+- **Los porcentajes fijos (CN ±10 %, retardo ±20 %) son solo para la sensibilidad.** Al calibrar, el valor sale de comparar con el río.
+- **El Ia no tiene corrida propia.** Se recalcula con cada CN: Ia = 0,2 · (25 400 / CN − 254). Si el CN baja, el Ia sube.
+- **La sensibilidad parte de los valores originales**, no de los calibrados, y cambia una cosa a la vez.
+- **No se repiten** `P4_T10`, `P4_T100` ni `P3_T25_agregado`.
+- **No calculas nada a mano:** la **hoja de valores**, al final del paso 6 del cuaderno, trae el CN, el Ia y el retardo de cada
+  subcuenca para cada corrida, listos para copiar.
+
+**Orden.** Primera vuelta: corre las dos calibraciones y las cuatro de sensibilidad, y sube el ZIP. Segunda vuelta: con tu
+calibración final, el bloque 5C te da los valores de `P5_T25_calibrado`; córrela y sube el ZIP por última vez.
+
+### 2.2 Paso a paso en HEC-HMS, para cada corrida nueva
+
+1. Clic derecho en el Basin Model de la columna «Copias» → *Create Copy*. Ponle el nombre que da el cuaderno (`Evento_Calib_1`, `Sens_CN_menos10`…).
+2. En cada subcuenca de la copia escribe los valores de la hoja de valores: *Loss* → **Curve Number** e **Initial Abstraction**; *Transform* → **Lag Time**.
+3. En el Meteorologic Model (`Evento` para calibrar, `Diseno_T25` para las demás), pestaña *Basins*: **Include Subbasins: Yes** para la copia.
+4. *Compute → Create Compute → Simulation Run*: el nombre de la corrida, la copia, ese Meteorologic Model y `Control_Evento` o `Control_Diseno`.
+5. *Compute Run*. Para la siguiente corrida vuelve a copiar el modelo de la tabla, no el que acabas de cambiar.
+
+Una **copia por corrida**: si editas el mismo modelo, HEC-HMS borra los valores anteriores y el cuaderno ya no puede leer tu retardo.
+
+### 2.3 Cómo se comparan el CN y el retardo
+
+El CN cambia ±10 % y el retardo ±20 %. Como el empujón es distinto, no compares el largo de las barras: compara el
+**índice de sensibilidad**, IS = (cambio del pico en %) / (cambio del parámetro en %). El de mayor valor absoluto es el más sensible.
+*Ejemplo inventado:* si el CN sube 10 % y el pico sube 30 %, IS = 3,0; si el retardo sube 20 % y el pico baja 10 %, IS = −0,5. Manda el CN.
+
+La **hora** del pico sale en pasos del intervalo de cálculo: con 1 hora puede no moverse, aunque sí cambie el **caudal** pico.
 
 **Para practicar sin proyecto propio:** pon `EJEMPLO = True`. El cuaderno descarga las corridas del Carrizal que hizo el docente (sección 5).
 
@@ -55,7 +81,7 @@ HEC-HMS borra los valores anteriores y el cuaderno ya no puede leer tu retardo.
 | Paso 5 | `P3r_05`: evento observado frente a simulado; NSE, RMSE, PBIAS | PBIAS **negativo** = el modelo da agua de más. Mira el NSE **y** el PBIAS: uno puede ser bueno y el otro no | 3.4 |
 | 5B | Valores de `P5_calib_1` y `P5_calib_2` | El CN se busca para que el volumen simulado sea el observado; el retardo, según si tu pico llega tarde, temprano, alto o bajo. Son puntos de partida: puedes seguir calibrando | 3.4 |
 | 5C | Parámetros de diseño calibrados y `P3r_08`: diseño antes y después | Si el CN calibrado queda entre el de diseño y el del evento, lo explica la humedad del suelo y el diseño no cambia. Presenta los dos picos: es una extrapolación | 3.4 |
-| Paso 6 | `P3r_06`: sensibilidad | Si \|IS\| > 1, el pico cambia más que el parámetro | 3.5 |
+| Paso 6 | Valores de las cuatro corridas, **hoja de valores** y `P3r_06`: sensibilidad | Si \|IS\| > 1, el pico cambia más que el parámetro | 3.5 |
 | Sesión 3.4 | `P3r_07`: flujo base, BFI y recesión | BFI cerca de 0: el río vive de la lluvia; cerca de 1: del agua subterránea | 3.6 |
 
 Sin los `.dss` salen las tablas, pero no los hidrogramas ni el NSE. Los pasos que no has corrido se saltan.
@@ -96,8 +122,25 @@ aunque el NSE sea alto. El modelo sube desde el día 21, cuando el río aún no 
 31 de marzo que el río no muestra. *Límites:* el caudal es provisto (GEOGloWS corregido), no medido; solo hay una corrida,
 así que todavía no es una calibración; y se corrió con un intervalo de 1 día, mayor que 0,29 veces el retardo.
 
-**Lo que le falta a este ejemplo.** El cuaderno pide `P5_calib_1`, `P5_calib_2` y `P5_T25_calibrado`. Para la primera propone bajar el CN 7,5 %
-(de 74,4 / 68,4 / 72,6 a 68,8 / 63,3 / 67,2), porque sobra 35 % de volumen. Esas corridas aún no están hechas en HEC-HMS.
+### Ejemplo: los valores de las corridas nuevas del Carrizal
+
+Estas corridas **aún no están hechas** en HEC-HMS: la tabla dice con qué valores hacerlas. Cada celda trae Baja / Alta / Mosca. En negrita, lo que cambia.
+
+| Corrida | Tormenta | CN | Ia (mm) | Retardo (min) |
+|---|---|---|---|---|
+| *Valores originales* | — | 74,38 / 68,45 / 72,59 | 17,50 / 23,41 / 19,18 | 235,7 / 312,8 / 208,6 |
+| `P5_calib_1` | Evento | **68,82 / 63,34 / 67,17** | **23,02 / 29,40 / 24,83** | 235,7 / 312,8 / 208,6 |
+| `P5_calib_2` | Evento | 68,82 / 63,34 / 67,17 | 23,02 / 29,40 / 24,83 | **188,6 / 250,2 / 166,8** |
+| `P6_CN_menos10` | T25 | **66,94 / 61,60 / 65,33** | **25,09 / 31,67 / 26,96** | 235,7 / 312,8 / 208,6 |
+| `P6_CN_mas10` | T25 | **81,82 / 75,30 / 79,85** | **11,29 / 16,66 / 12,82** | 235,7 / 312,8 / 208,6 |
+| `P6_Lag_menos20` | T25 | 74,38 / 68,45 / 72,59 | 17,50 / 23,41 / 19,18 | **188,6 / 250,2 / 166,8** |
+| `P6_Lag_mas20` | T25 | 74,38 / 68,45 / 72,59 | 17,50 / 23,41 / 19,18 | **282,9 / 375,4 / 250,3** |
+
+**De dónde salen.** *Calibración:* el modelo dio 27,0 mm y el río 20,0; sobra 35 % de volumen, y el cuaderno encuentra que bajar el CN 7,5 %
+(× 0,925) lo cierra. Después baja el retardo 20 %, porque con ese CN el pico quedaría bajo. Ese segundo valor es **provisional**: el
+evento se corrió con un intervalo de 1 día y hay que repetirlo con 15 minutos o 1 hora. *Sensibilidad, a mano para la subcuenca Baja:*
+CN = 74,38 × 0,90 = 66,94; Ia = 0,2 × (25 400 / 66,94 − 254) = 25,09 mm; retardo = 235,7 min, sin cambio.
+`P5_T25_calibrado` no está en la tabla porque sus valores salen después de correr las calibraciones.
 
 **Dos cosas que este ejemplo enseña a revisar**
 1. **Lluvia:** HEC-HMS recibió 94,35 mm y no 95,4 en T = 10 (tampoco completa en 25 y 100). El primer valor se escribió en la
@@ -113,6 +156,7 @@ así que todavía no es una calibración; y se corrió con un intervalo de 1 dí
 | «No reconozco para qué sirve…» | Escribe el papel de esa corrida en `PAPEL` |
 | «HEC-HMS recibió … mm y tu capítulo 2 dice …» | Revisa la primera hora del pluviómetro y vuelve a correr |
 | «Varias corridas del evento usan el mismo Basin Model» | Haz una copia por corrida y repite la que se perdió |
+| La hora del pico no cambia en la sensibilidad | HEC-HMS la da en pasos del intervalo de cálculo: mira el caudal pico |
 | «Es un cambio grande» (más de 15 % en el CN) | La humedad antecedente supuesta quizá no representa ese día: discútelo en 3.4 |
 | «Se corrió con Δt = 24 h» | Cambia el intervalo en *Control Specifications* y repite la corrida |
 

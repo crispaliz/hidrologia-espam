@@ -16,11 +16,31 @@ md(r"""
 tormentas de diseño y el evento inicial. En esta parte subes ese proyecto, el cuaderno te dice **qué corridas te faltan y
 con qué valores**, las haces en HEC-HMS y vuelves a subir el proyecto.
 
-| Vuelta | Subes el ZIP del proyecto con | El cuaderno te da | Luego corres en HEC-HMS |
-|---|---|---|---|
-| **1** | Lo de la parte 1: `P4_T10`, `P4_T25`, `P4_T100`, `P5_evento_inicial` (y `P3_T25_agregado`) | Pasos 3 y 4 completos, desempeño inicial y los valores de las calibraciones | `P5_calib_1` y `P5_calib_2` (**mínimo dos**) |
-| **2** | Lo anterior y las calibraciones | Cuál calibración es mejor y los parámetros calibrados para las tormentas de diseño | `P5_T25_calibrado`, y también `P5_T10_calibrado` y `P5_T100_calibrado`; las cuatro `P6_…` de sensibilidad |
-| **3** | Todo | El análisis completo, las figuras y el expediente del capítulo 3 | Nada más |
+## Qué valores uso y en qué corrida
+Son **siete corridas nuevas**. La calibración usa **solo el evento**; la sensibilidad usa **solo la tormenta de 25 años**.
+
+| Para qué | Corrida nueva | Tormenta | Copias este Basin Model | Qué cambias | Qué dejas igual | De dónde sale el valor |
+|---|---|---|---|---|---|---|
+| **Calibrar** | `P5_calib_1` | Evento | `Semidistribuido_Evento` | CN, con su Ia | Retardo | Bloque 5B: se compara con el **caudal observado** |
+| **Calibrar** | `P5_calib_2` | Evento | `Evento_Calib_1` | Retardo | CN e Ia de `P5_calib_1` | Bloque 5B: se compara con el **caudal observado** |
+| **Aplicar** | `P5_T25_calibrado` | T25 | `Semidistribuido` | CN, Ia y retardo ya calibrados | Todo lo demás | Bloque 5C |
+| **Sensibilidad** | `P6_CN_menos10` | T25 | `Semidistribuido` | CN **−10 %**, con su Ia | Retardo original | Paso 6 |
+| **Sensibilidad** | `P6_CN_mas10` | T25 | `Semidistribuido` | CN **+10 %**, con su Ia | Retardo original | Paso 6 |
+| **Sensibilidad** | `P6_Lag_menos20` | T25 | `Semidistribuido` | Retardo **−20 %** | CN e Ia originales | Paso 6 |
+| **Sensibilidad** | `P6_Lag_mas20` | T25 | `Semidistribuido` | Retardo **+20 %** | CN e Ia originales | Paso 6 |
+
+- **Los porcentajes fijos (CN ±10 %, retardo ±20 %) son solo para la sensibilidad.** Al calibrar, el valor sale de comparar con el río.
+- **El Ia no tiene corrida propia.** Se recalcula con cada CN: $Ia = 0{,}2\,(25\,400/CN - 254)$. Si el CN baja, el Ia sube.
+- **La sensibilidad parte de los valores originales**, no de los calibrados, y cambia una cosa a la vez.
+- **No se repiten** `P4_T10`, `P4_T100` ni `P3_T25_agregado`.
+- **No calculas nada a mano:** al final del paso 6 está la **hoja de valores**, con el CN, el Ia y el retardo de cada subcuenca
+  para cada corrida, lista para copiar en HEC-HMS.
+
+| Vuelta | Subes el ZIP del proyecto con | Luego corres en HEC-HMS |
+|---|---|---|
+| **1** | Lo de la parte 1: `P4_T10`, `P4_T25`, `P4_T100`, `P5_evento_inicial` (y `P3_T25_agregado`) | `P5_calib_1`, `P5_calib_2` y las cuatro `P6_…` |
+| **2** | Lo anterior y esas seis corridas | `P5_T25_calibrado` |
+| **3** | Todo | Nada más: salen el análisis, las figuras y el expediente |
 
 Siempre subes **un solo archivo**: la carpeta completa del proyecto en ZIP. No hace falta separar las corridas nuevas.
 
@@ -46,8 +66,8 @@ Si solo tienes los `.results`, súbelos sueltos: salen las tablas, pero no los h
 | 3.1 | **Paso 2.** Configuración del proyecto con los parámetros del capítulo 2 | Pasos 1 y 2: tabla de parámetros | 3.1 |
 | 3.2 | **Paso 3.** Simulación de la tormenta de 25 años y contraste con el hidrograma triangular del capítulo 2 | Paso 3 | 3.2 |
 | 3.2 | **Paso 4.** Tránsito por el cauce principal y simulación de las tormentas de 10 y 100 años | Paso 4 | 3.3 |
-| 3.3 | **Paso 5.** Calibración con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5: 5A desempeño · 5B valores de las calibraciones · 5C tormentas de diseño con el modelo calibrado | 3.4 |
-| 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6 | 3.5 |
+| 3.3 | **Paso 5.** Calibración con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5: 5A desempeño · 5B valores de las calibraciones · 5C tormenta de 25 años con el modelo calibrado | 3.4 |
+| 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6: CN ±10 % y retardo ±20 % | 3.5 |
 | 3.4 | Separación del flujo base en un hidrograma real de la cuenca y cierre del capítulo 3 | Sesión 3.4 | 3.6 y 3.7 |
 
 Los pasos que aún no has corrido se saltan: puedes ejecutar el cuaderno con lo que lleves.
@@ -235,8 +255,8 @@ for T, p_ in P24.items():
 
 md(r"""
 ### ¿Qué corridas tengo y cuáles me faltan?
-Las **obligatorias** son las de la parte 1, **dos calibraciones o más** y la tormenta de 25 años con el modelo calibrado.
-Con las de 10 y 100 años calibradas completas la comparación. Las demás enriquecen el capítulo.
+Las **obligatorias** son las de la parte 1, **dos calibraciones o más** (con el evento) y la tormenta de 25 años con el modelo
+calibrado. Las cuatro de sensibilidad (con la tormenta de 25 años) completan el paso 6.
 """)
 code(r"""
 def nombre_de(p): return POR_PAPEL[p]["nombre"] if p in POR_PAPEL else ""
@@ -244,8 +264,9 @@ LISTA = [("1", "P4_T10", "Tormenta de 10 años", nombre_de("T10"), "obligatoria"
          ("1", "P4_T100", "Tormenta de 100 años", nombre_de("T100"), "obligatoria", "Parte 1"), ("1", "P5_evento_inicial", "Evento, antes de calibrar", INICIAL["nombre"] if INICIAL else "", "obligatoria", "Parte 1"),
          ("1", "P3_T25_agregado", "Toda la cuenca como una subcuenca", nombre_de("T25 agregado"), "recomendada", "Parte 1")]
 for i in range(max(2, len(CALIBS))): LISTA.append(("2", f"P5_calib_{i + 1}", "Calibración del evento", CALIBS[i]["nombre"] if i < len(CALIBS) else "", "obligatoria" if i < 2 else "adicional", "Bloque 5B"))
-for T, o in ((25, "obligatoria"), (10, "recomendada"), (100, "recomendada")): LISTA.append(("2", f"P5_T{T}_calibrado", f"Tormenta de {T} años con el modelo calibrado", nombre_de(f"T{T} calibrado"), o, "Bloque 5C"))
-for p, n in (("CN-10", "P6_CN_menos10"), ("CN+10", "P6_CN_mas10"), ("Lag-20", "P6_Lag_menos20"), ("Lag+20", "P6_Lag_mas20")): LISTA.append(("2", n, "Sensibilidad de la tormenta de 25 años", nombre_de(p), "recomendada", "Paso 6"))
+LISTA.append(("2", "P5_T25_calibrado", "Tormenta de 25 años con el modelo calibrado", nombre_de("T25 calibrado"), "obligatoria", "Bloque 5C"))
+for p, n in (("CN-10", "P6_CN_menos10"), ("CN+10", "P6_CN_mas10"), ("Lag-20", "P6_Lag_menos20"), ("Lag+20", "P6_Lag_mas20")):
+    LISTA.append(("2", n, "Sensibilidad de la tormenta de 25 años", nombre_de(p) or nombre_de(p.replace("20", "10")), "recomendada", "Paso 6"))      # también vale el retardo ±10 %
 PLAN = pd.DataFrame([(a, b, c_, "✅ " + d if d else "⬜ falta", e, g) for a, b, c_, d, e, g in LISTA], columns=["Parte", "Corrida", "Para qué", "¿Está en tu proyecto?", "Tipo", "Dónde están sus valores"])
 display(PLAN)
 falta = [b for _, b, _, d, e, _ in LISTA if not d and e == "obligatoria"]
@@ -302,6 +323,11 @@ def parametros(c):
         e = c["elem"][n]; p_ = b_.get(("Subbasin", n), {}); cn = cn_efectivo(e.get("Precipitation Total", 0), e.get("Excess Total", 0))
         f_.append((n, e["area"], 100 * e["area"] / A_KM2, cn, 0.2 * (25400 / cn - 254), num(p_, "Curve Number"), np.nan if pisado else num(p_, "Lag"), "sí" if e.get("Baseflow Volume", 0) > 0 else "no"))
     return pd.DataFrame(f_, columns=["Subcuenca", "Área (km²)", "% de la cuenca", "CN efectivo", "Ia (mm)", "CN en .basin", "Lag (min)", "¿Flujo base?"])
+
+def cn_escrito(par):
+    # El CN que escribiste (.basin), si es el que corrió; si no, el despejado de los resultados
+    b_, e_ = par["CN en .basin"], par["CN efectivo"]
+    return np.where((b_ - e_).abs() < 0.3, b_, e_).astype(float)
 
 BASE = POR_PAPEL.get("T25") or next(iter(RES.values()))
 PAR = parametros(BASE); CN_MEDIO = float(np.average(PAR["CN efectivo"], weights=PAR["Área (km²)"]))
@@ -554,35 +580,45 @@ else: print("·  Sin corridas del evento todavía (paso 5).")
 """)
 
 md(r"""
-### 5B · Con qué valores corro las calibraciones
-Se cambia **una cosa a la vez**: primero el número de curva, que manda en el **volumen**; después el retardo, que manda en
-la **hora y la forma** del pico.
+### 5B · Con qué valores corro las calibraciones (solo el evento)
+Se calibra **solo con el evento**, porque es la única corrida que se puede comparar con un caudal observado. Las tormentas de
+diseño no tienen caudal con que compararlas. Aquí **no** se prueba hacia arriba y hacia abajo, como en la sensibilidad: la comparación con el río
+dice hacia dónde mover cada parámetro, uno a la vez.
 
-- **`P5_calib_1` (número de curva).** El cuaderno busca el factor que, aplicado a los CN de todas las subcuencas, hace que
-  el volumen simulado sea el observado. Es la misma ecuación del SCS de la Unidad II, resuelta al revés. El factor se limita a
-  ±30 %. Si pasa de ±15 %, el problema no es solo el CN (humedad antecedente, lluvia, caudal provisto) y eso se discute.
-- **`P5_calib_2` (retardo).** Con el CN de `P5_calib_1`, el retardo cambia 20 %: **menor** si tu pico llega tarde o es
-  bajo; **mayor** si llega temprano o es alto.
+- **`P5_calib_1` (número de curva).** El CN manda en el **volumen**. El cuaderno busca el factor que, aplicado a los CN de
+  todas las subcuencas, hace que el volumen simulado sea el observado, y recalcula el Ia. El retardo no cambia. El factor se
+  limita a ±30 %. Si pasa de ±15 %, el problema no es solo el CN (humedad antecedente, lluvia, caudal provisto) y eso se discute.
+- **`P5_calib_2` (retardo).** El retardo manda en la **hora y la forma** del pico. Se dejan el CN y el Ia de `P5_calib_1` y el
+  retardo cambia 20 %: **menor** si tu pico llega tarde o es bajo; **mayor** si llega temprano o es alto. Es **un solo**
+  sentido, el que acerca tu pico al observado, y es un primer tanteo.
 
 Son **puntos de partida**, no la respuesta. Si puedes mejorar, corre `P5_calib_3`, `P5_calib_4`… y defiende por qué paraste.
 
-**En HEC-HMS, para cada calibración:**
-1. En el explorador, clic derecho sobre el Basin Model del evento → **Create Copy**. Nómbralo `Evento_Calib_1`. Una **copia por
-   corrida**: si editas el mismo modelo, HEC-HMS borra los valores anteriores.
-2. En cada subcuenca de la copia escribe **Curve Number**, **Initial Abstraction** y **Lag Time** de la tabla.
-3. En el Meteorologic Model del evento, pestaña *Basins*: **Include Subbasins: Yes** para la copia. Revisa que cada
+**En HEC-HMS, paso a paso:**
+1. Clic derecho sobre el Basin Model `Semidistribuido_Evento` → **Create Copy** → nómbralo `Evento_Calib_1`.
+2. En cada subcuenca de la copia: pestaña *Loss*, escribe **Curve Number** e **Initial Abstraction** de la tabla `P5_calib_1`.
+   No toques el retardo.
+3. En el Meteorologic Model `Evento`, pestaña *Basins*: **Include Subbasins: Yes** para `Evento_Calib_1`. Revisa que cada
    subcuenca tenga su pluviómetro.
-4. **Compute → Create Compute → Simulation Run**: `P5_calib_1`, con la copia, el mismo Meteorologic Model y el mismo Control. Córrela.
-5. Repite con `Evento_Calib_2` y `P5_calib_2`. Guarda, cierra HEC-HMS, comprime la carpeta y vuelve al bloque 2.
+4. **Compute → Create Compute → Simulation Run**: `P5_calib_1`, con `Evento_Calib_1`, `Evento` y `Control_Evento`. Córrela.
+5. Clic derecho sobre `Evento_Calib_1` → **Create Copy** → `Evento_Calib_2`. Ahora cambia solo **Lag Time** (pestaña
+   *Transform*) con la tabla `P5_calib_2`. Repite los puntos 3 y 4 y corre `P5_calib_2`.
+
+Usa una **copia por corrida**: si editas el mismo modelo, HEC-HMS borra los valores anteriores.
 """)
 code(r"""
 PROP = None
 ia = lambda cn: 0.2 * (25400 / cn - 254)
 def valores(cns, lags, factor_cn, factor_lag):
-    cn = np.minimum(np.asarray(cns, float) * factor_cn, 98); return cn.round(1), ia(cn.round(1)).round(1), np.round(np.asarray(lags, float) * factor_lag)
+    cn = np.minimum(np.asarray(cns, float) * factor_cn, 98).round(2); return cn, ia(cn).round(2), (np.asarray(lags, float) * factor_lag).round(1)
+HOJA = {}                                                       # hoja de valores: una tabla por corrida, para copiar en HEC-HMS
+def copiar(corrida, origen, copia, met, control, subs, v, cambia):
+    t = pd.DataFrame({"Subcuenca": list(subs), "Curve Number": v[0], "Initial Abstraction (mm)": v[1], "Lag Time (min)": v[2]})
+    HOJA[corrida] = t.assign(**{"Corrida": corrida, "Copia de": origen, "Nombre de la copia": copia, "Meteorologic Model": met, "Control": control, "Qué cambia": cambia})
+    print(f"\n▶ {corrida} · cambia: {cambia}\n  Copia «{origen}» como «{copia}» · Meteorologic Model «{met}» · Control «{control}»"); display(t)
 if INICIAL is None: print("·  Primero corre el evento inicial (parte 1).")
 else:
-    pi_ = parametros(INICIAL); ar = pi_["Área (km²)"].values; cn0 = pi_["CN efectivo"].values
+    pi_ = parametros(INICIAL); ar = pi_["Área (km²)"].values; cn0 = cn_escrito(pi_)
     LAG0 = pi_["Lag (min)"].fillna(parametros(BASE).set_index("Subcuenca")["Lag (min)"].reindex(pi_.Subcuenca).reset_index(drop=True)).values      # si se perdió, el de diseño
     pt = np.array([INICIAL["elem"][n]["Precipitation Total"] for n in pi_.Subcuenca])
     exceso = lambda f: float(np.average([pe_scs(p, min(c * f, 98)) for p, c in zip(pt, cn0)], weights=ar))
@@ -605,16 +641,18 @@ else:
     if INICIAL["dt"] >= 6: print(f"⚠️  Antes, cambia Time Interval a 15 minutos en el Control del evento y repite {INICIAL['nombre']}: con Δt = {INICIAL['dt']:g} h el pico y su hora no son confiables, y el sentido del cambio del retardo puede ser otro.")
     v1 = valores(cn0, LAG0, F_CN, 1); v2 = valores(cn0, LAG0, F_CN, F_LAG)
     if c1:                                                      # ya corriste la primera: la segunda parte de lo que usaste
-        p1 = parametros(c1); v2 = valores(p1["CN efectivo"], p1["Lag (min)"].fillna(pd.Series(LAG0)), 1, F_LAG)
-    PROP = pd.DataFrame({"Subcuenca": pi_.Subcuenca, "CN inicial": cn0.round(1), "Lag inicial (min)": np.round(LAG0), "calib_1 · CN": v1[0], "calib_1 · Ia (mm)": v1[1], "calib_1 · Lag (min)": v1[2],
-                         "calib_2 · CN": v2[0], "calib_2 · Ia (mm)": v2[1], "calib_2 · Lag (min)": v2[2]})
-    display(PROP)
+        p1 = parametros(c1); v2 = valores(cn_escrito(p1), p1["Lag (min)"].fillna(pd.Series(LAG0)), 1, F_LAG)
+    PROP = pd.DataFrame({"Subcuenca": pi_.Subcuenca, "CN inicial": cn0.round(2), "Ia inicial (mm)": ia(cn0).round(2), "Lag inicial (min)": LAG0.round(1)})
+    print(f"\nDe aquí partes · {INICIAL['nombre']} (Basin Model «{INICIAL['basin']}»)"); display(PROP)
+    copiar("P5_calib_1", INICIAL["basin"], "Evento_Calib_1", INICIAL["met"], INICIAL["control"], pi_.Subcuenca, v1, "CN e Ia")
+    copiar("P5_calib_2", c1["basin"] if c1 else "Evento_Calib_1", "Evento_Calib_2", INICIAL["met"], INICIAL["control"], pi_.Subcuenca, v2, "solo el retardo")
     print(f"Llevas {len(CALIBS)} calibración(es)." + (" Necesitas al menos dos." if len(CALIBS) < 2 else " Tienes el mínimo; sigue solo si puedes explicar qué mejorarías."))
 """)
 
 md(r"""
-### 5C · Tormentas de diseño con el modelo calibrado
-La calibración sirve si cambia algo: aquí se vuelve a correr el **diseño** con lo que aprendiste del evento.
+### 5C · Tormenta de 25 años con el modelo calibrado
+La calibración sirve si cambia algo: aquí se vuelve a correr **una** tormenta de diseño, la de 25 años, con lo que aprendiste del
+evento. Las de 10 y 100 años no se repiten. Se corre **después** de elegir tu calibración final.
 
 - **Retardo:** se aplica el mismo factor que usaste entre el evento inicial y tu calibración final.
 - **Número de curva:** el diseño usa el suelo en condición normal (AMC II) y tu evento pudo ocurrir con el suelo más seco o más
@@ -625,11 +663,11 @@ La calibración sirve si cambia algo: aquí se vuelve a correr el **diseño** co
 *Ejemplo:* diseño 71, evento inicial 85 (suelo húmedo), calibrado 66. Como 66 es menor que 71, el factor es 66/71 = 0,93. Si
 el calibrado fuera 78, quedaría entre 71 y 85 y el factor sería 1.
 
-**En HEC-HMS:** copia el Basin Model de diseño como `Semidistribuido_Calibrado` y escribe los valores de la tabla. En los
-Meteorologic Models de 10, 25 y 100 años pon **Include Subbasins: Yes** para la copia. Corre `P5_T25_calibrado` (la
-mínima), `P5_T10_calibrado` y `P5_T100_calibrado` con `Control_Diseno`. Vuelve a subir el proyecto.
+**En HEC-HMS:** copia `Semidistribuido` como `Semidistribuido_Calibrado` y escribe el CN, el Ia y el retardo de la tabla. En el
+Meteorologic Model `Diseno_T25` pon **Include Subbasins: Yes** para la copia. Corre `P5_T25_calibrado` con `Control_Diseno` y
+vuelve a subir el proyecto.
 
-> **Límite que debes escribir en tu capítulo.** El evento suele ser mucho menor que la tormenta de 100 años y tiene datos
+> **Límite que debes escribir en tu capítulo.** El evento suele ser mucho menor que la tormenta de 25 años y tiene datos
 > diarios: aplicar su calibración al diseño es una **extrapolación**. Por eso se presentan los dos resultados, antes y después.
 """)
 code(r"""
@@ -638,17 +676,17 @@ if INICIAL is None or not CALIBS: print("·  Primero corre tus calibraciones (5B
 elif FINAL == INICIAL["nombre"]: print(f"ℹ️  Tu mejor corrida sigue siendo {FINAL}: ninguna calibración la mejoró en NSE. Prueba otra, o elige en SIM_FINAL la que equilibre mejor el volumen.")
 else:
     pf_ = parametros(RES[FINAL]); pd_ = parametros(BASE)
-    cf, ci, cd = (float(np.average(x, weights=w)) for x, w in ((pf_["CN efectivo"], ar), (cn0, ar), (pd_["CN efectivo"], pd_["Área (km²)"])))
+    cf, ci, cd = (float(np.average(x, weights=w)) for x, w in ((cn_escrito(pf_), ar), (cn0, ar), (cn_escrito(pd_), pd_["Área (km²)"])))
     lo, hi = min(ci, cd), max(ci, cd); FC = cf / lo if cf < lo else (cf / hi if cf > hi else 1.0); lf = pf_["Lag (min)"]
     FL = float(np.average(lf, weights=ar) / np.average(LAG0, weights=ar)) if lf.notna().all() else np.nan
     print(f"CN medio: diseño {cd:.1f} · {INICIAL['nombre']} {ci:.1f} · {FINAL} {cf:.1f} → factor para el diseño: CN × {FC:.3f} · retardo × {FL:.2f}")
     if FC == 1: print("ℹ️  Tu CN calibrado queda dentro de lo que explica la humedad del suelo: el CN de diseño no cambia.")
-    if FC == 1 and FL == 1: print("ℹ️  El diseño calibrado es igual al inicial: no hace falta repetir las tormentas. Escríbelo como resultado.")
+    if FC == 1 and FL == 1: print("ℹ️  El diseño calibrado es igual al inicial: no hace falta repetir la tormenta. Escríbelo como resultado.")
     if np.isnan(FL): print("⚠️  No se puede leer el retardo de tu calibración final (falta el .basin o lo pisó otra corrida): usa el factor que anotaste."); FL = 1.0
     if BASE["papel"] != "T25": print("⚠️  Falta la tormenta de 25 años inicial: es la base de esta tabla.")
-    v = valores(pd_["CN efectivo"], pd_["Lag (min)"], FC, FL)
-    PCAL = pd.DataFrame({"Subcuenca": pd_.Subcuenca, "CN de diseño": pd_["CN efectivo"].round(1), "Lag de diseño (min)": pd_["Lag (min)"].round(0), "CN calibrado": v[0], "Ia calibrada (mm)": v[1], "Lag calibrado (min)": v[2]})
-    print("Valores para el Basin Model Semidistribuido_Calibrado:"); display(PCAL)
+    v = valores(cn_escrito(pd_), pd_["Lag (min)"], FC, FL)
+    PCAL = pd.DataFrame({"Subcuenca": pd_.Subcuenca, "CN de diseño": cn_escrito(pd_).round(2), "Lag de diseño (min)": pd_["Lag (min)"].round(1), "CN calibrado": v[0], "Ia calibrada (mm)": v[1], "Lag calibrado (min)": v[2]})
+    copiar("P5_T25_calibrado", BASE["basin"], "Semidistribuido_Calibrado", BASE["met"], BASE["control"], pd_.Subcuenca, v, "CN, Ia y retardo calibrados")
 PARES = {T: (c, POR_PAPEL[f"T{T} calibrado"]) for T, c in DIS.items() if f"T{T} calibrado" in POR_PAPEL}
 if PARES:
     DISCAL = pd.DataFrame([(T, a["qp"], b["qp"], 100 * (b["qp"] / a["qp"] - 1), horas(a), horas(b), a["vol"], b["vol"], b["vol"] / b["P"]) for T, (a, b) in PARES.items()],
@@ -669,8 +707,8 @@ if PARES:
     for y, r in zip(y_, DISCAL.itertuples()): ax[1].text(y + 0.2, r[3], f"{r[4]:+.0f} %", ha="center", va="bottom", fontsize=9)
     ax[1].set_xticks(y_, [f"T = {T}" for T in PARES]); ax[1].margins(y=0.18); ax[1].set_ylabel("Caudal pico (m³/s)"); ax[1].legend(frameon=False, fontsize=9); ax[1].set_title("Caudal pico")
     for a in ax: a.grid(alpha=0.3)
-    fig.suptitle(f"Paso 5C · Tormentas de diseño antes y después de calibrar · {CUENCA}", fontweight="bold"); plt.tight_layout(); plt.savefig("salidas/P3r_08_diseno_calibrado.png", dpi=150); plt.show()
-elif DIS: print("·  Sin tormentas de diseño calibradas todavía: corre al menos P5_T25_calibrado.")
+    fig.suptitle(f"Paso 5C · Diseño antes y después de calibrar · {CUENCA}", fontweight="bold"); plt.tight_layout(); plt.savefig("salidas/P3r_08_diseno_calibrado.png", dpi=150); plt.show()
+elif DIS: print("·  Sin la tormenta de 25 años calibrada todavía: corre P5_T25_calibrado.")
 """)
 
 md(r"""
@@ -680,17 +718,43 @@ md(r"""
 
 Cada corrida cambia **un** parámetro respecto de la corrida de 25 años. El **índice de sensibilidad** es el cambio relativo del
 pico dividido entre el cambio relativo del parámetro: $IS = (\Delta Q_p/Q_p)/(\Delta x/x)$. Si |IS| > 1, el pico
-reacciona **más** que el parámetro: ese parámetro hay que medirlo con más cuidado.
+reacciona **más** que el parámetro: ese parámetro hay que medirlo con más cuidado. *Ejemplo inventado:* si el parámetro sube 10 % y el
+pico sube 5 %, IS = 0,5; si sube 10 % y el pico baja 4 %, IS = −0,4. El signo dice hacia dónde; el tamaño, cuánto.
 
-**En HEC-HMS:** haz una copia del Basin Model de diseño para cada corrida, escribe los valores de la tabla (cambia el CN con
-su Ia, **o** el retardo; nunca los dos), pon **Include Subbasins: Yes** en el Meteorologic Model de 25 años y corre
-`P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20` y `P6_Lag_mas20`.
+Se hace **solo con la tormenta de 25 años** y con los valores **originales** de `P4_T25`, no con los calibrados. No necesita caudal
+observado: solo mide cuánto se mueve el pico. Son cuatro corridas y en cada una cambia **una** cosa:
+
+| Corrida | CN | Ia | Retardo |
+|---|---|---|---|
+| `P4_T25` (ya la tienes: es la base) | Original | Original | Original |
+| `P6_CN_menos10` | × 0,90 | Se recalcula | Original |
+| `P6_CN_mas10` | × 1,10 (máximo 98) | Se recalcula | Original |
+| `P6_Lag_menos20` | Original | Original | × 0,80 |
+| `P6_Lag_mas20` | Original | Original | × 1,20 |
+
+El **Ia no tiene corrida propia**: depende del CN ($Ia = 0{,}2\,S$), así que se mueve con él.
+
+**Compara con el índice, no con el largo de las barras.** El CN cambia 10 % y el retardo 20 %, porque el pico suele responder
+menos al retardo y con un cambio pequeño casi no se vería. Como el empujón es distinto, las barras no se comparan entre sí: divide
+siempre entre el cambio del parámetro. El de mayor |IS| es el más sensible.
+
+**Cuidado con la hora del pico.** HEC-HMS la informa en pasos del intervalo de cálculo. Con intervalo de 1 hora, el cambio del retardo
+puede no verse en la hora, o verse como un salto de 1 hora, aunque el caudal pico sí cambie.
+
+**En HEC-HMS, para cada una de las cuatro:**
+1. Clic derecho sobre `Semidistribuido` → **Create Copy** → nómbralo como dice la tabla (`Sens_CN_menos10`…). Siempre copias el
+   **original**, no la copia anterior: así no se acumulan los cambios.
+2. Escribe los valores de su tabla en **todas** las subcuencas.
+3. En el Meteorologic Model `Diseno_T25`, pestaña *Basins*: **Include Subbasins: Yes** para la copia.
+4. Crea y corre la Simulation Run con el nombre de la corrida, la copia, `Diseno_T25` y `Control_Diseno`.
 """)
 code(r"""
 if "T25" in POR_PAPEL:
-    ps_ = parametros(POR_PAPEL["T25"]); cl = [valores(ps_["CN efectivo"], ps_["Lag (min)"], fc, fl) for fc, fl in ((0.9, 1), (1.1, 1), (1, 0.8), (1, 1.2))]
-    VSENS = pd.DataFrame({"Subcuenca": ps_.Subcuenca, "CN −10 %": cl[0][0], "Ia con CN −10 % (mm)": cl[0][1], "CN +10 %": cl[1][0], "Ia con CN +10 % (mm)": cl[1][1], "Lag −20 % (min)": cl[2][2], "Lag +20 % (min)": cl[3][2]})
-    print("Valores para las cuatro corridas de sensibilidad:"); display(VSENS)
+    b_ = POR_PAPEL["T25"]; ps_ = parametros(b_); cs_, ls_ = cn_escrito(ps_), ps_["Lag (min)"]; f_ = []
+    print(f"De aquí partes · {b_['nombre']} (Basin Model «{b_['basin']}»)"); display(pd.DataFrame({"Subcuenca": ps_.Subcuenca, "CN": cs_.round(2), "Ia (mm)": ia(cs_).round(2), "Lag (min)": ls_.round(1)}))
+    for n, fc, fl, q in (("CN_menos10", 0.9, 1, "CN −10 % e Ia"), ("CN_mas10", 1.1, 1, "CN +10 % e Ia"), ("Lag_menos20", 1, 0.8, "solo el retardo, −20 %"), ("Lag_mas20", 1, 1.2, "solo el retardo, +20 %")):
+        copiar(f"P6_{n}", b_["basin"], f"Sens_{n}", b_["met"], b_["control"], ps_.Subcuenca, valores(cs_, ls_, fc, fl), q)
+    VSENS = pd.concat([HOJA[f"P6_{n}"] for n in ("CN_menos10", "CN_mas10", "Lag_menos20", "Lag_mas20")], ignore_index=True)
 else: VSENS = None; print("·  Primero la tormenta de 25 años (parte 1).")
 """)
 code(r"""
@@ -703,14 +767,35 @@ for p_, c in POR_PAPEL.items():
 if f_:
     SENS = pd.DataFrame(f_, columns=["Simulación", "Parámetro", "Cambio (%)", "Qp (m³/s)", "ΔQp (%)", "Índice IS", "Δ hora del pico (h)", "Δ volumen (mm)"]).sort_values(["Parámetro", "Cambio (%)"])
     display(SENS.round(2))
-    fig, ax = plt.subplots(figsize=(9, 3.8)); v = SENS["ΔQp (%)"]
+    fig, (ax, a2) = plt.subplots(1, 2, figsize=(13, 3.8), gridspec_kw={"width_ratios": [1.8, 1]}); v = SENS["ΔQp (%)"]
     ax.barh([f"{p} {c:+d} %" for p, c in zip(SENS["Parámetro"], SENS["Cambio (%)"])], v, color=["#B3541A" if x > 0 else "#1F6F8B" for x in v])
     for y, x in enumerate(v): ax.text(x, y, f" {x:+.1f} % ", va="center", ha="left" if x > 0 else "right", fontsize=9)
     ax.axvline(0, color="k", lw=0.8); ax.set_xlim(-v.abs().max() * 1.35, v.abs().max() * 1.35); ax.grid(axis="x", alpha=0.3)
     ax.set_xlabel(f"Cambio del caudal pico respecto de {b0['nombre']} ({b0['qp']:.0f} m³/s), %"); ax.set_title(f"Paso 6 · Sensibilidad del pico de 25 años · {CUENCA}", fontweight="bold")
+    ism = SENS.groupby("Parámetro")["Índice IS"].apply(lambda x: x.abs().mean())
+    a2.bar(ism.index, ism, color="#1F6F8B", width=0.5); a2.axhline(1, color="k", ls=":", lw=1); a2.margins(y=0.2); a2.grid(axis="y", alpha=0.3); a2.set_ylabel("|IS| medio"); a2.set_title("Índice de sensibilidad (este se compara)")
+    for y, x in enumerate(ism): a2.text(y, x, f"{x:.2f}", ha="center", va="bottom")
     plt.tight_layout(); plt.savefig("salidas/P3r_06_sensibilidad.png", dpi=150); plt.show()
-    print(f"El parámetro que más mueve el pico en tu cuenca es el {SENS.groupby('Parámetro')['Índice IS'].apply(lambda x: x.abs().mean()).idxmax()}.")
+    print(f"El parámetro que más mueve el pico en tu cuenca es el {ism.idxmax()}: por cada 1 % que cambia, el pico cambia {ism.max():.2f} %.")
 else: print("·  Sin corridas de sensibilidad (CN ±10 %, Lag ±20 %) o sin la T25 de base.")
+""")
+
+md(r"""
+### Hoja de valores · todas las corridas nuevas en una sola tabla
+Es el resumen de lo que escribes en HEC-HMS. Cada fila es una corrida y cada columna, una subcuenca. Se guarda también en el ZIP como
+`hoja_de_valores_….csv`. `P5_T25_calibrado` aparece cuando ya subiste tus calibraciones.
+""")
+code(r"""
+VALORES = None
+if HOJA:
+    VALORES = pd.concat(HOJA.values(), ignore_index=True)
+    ancho = VALORES.pivot(index="Corrida", columns="Subcuenca", values=["Curve Number", "Initial Abstraction (mm)", "Lag Time (min)"]).loc[list(HOJA)]
+    ancho.columns = [f"{ {'Curve Number': 'CN', 'Initial Abstraction (mm)': 'Ia (mm)', 'Lag Time (min)': 'Lag (min)'}[a] } · {b}" for a, b in ancho.columns]
+    ancho.insert(0, "Tormenta", [HOJA[c]["Meteorologic Model"].iloc[0] for c in HOJA]); ancho.insert(1, "Copia de", [HOJA[c]["Copia de"].iloc[0] for c in HOJA])
+    ancho["¿Ya la corriste?"] = ["✅" if any(b == c and "✅" in d for b, d in zip(PLAN["Corrida"], PLAN["¿Está en tu proyecto?"])) else "⬜" for c in HOJA]
+    display(ancho)
+    if "P5_T25_calibrado" not in HOJA: print("ℹ️  Falta P5_T25_calibrado: sus valores salen después de correr y subir tus calibraciones.")
+else: print("·  Sin valores todavía: necesitas P4_T25 y P5_evento_inicial (parte 1).")
 """)
 
 md(r"""
@@ -872,7 +957,7 @@ if SENS is not None:
     for _, r in SENS.iterrows(): exp.append(("3.5", f"ΔQp {r['Parámetro']} {r['Cambio (%)']:+d} %", round(r["ΔQp (%)"], 1), "%", fu))
 exp += [("3.6", *x) for x in BF_RES]
 EXP = pd.DataFrame([("3",) + x for x in exp], columns=["capitulo", "apartado", "campo", "valor", "unidad", "fuente"])
-for nombre, df in (("expediente_P3_resultados", EXP), ("registro_simulaciones", REVISION), ("parametros", PAR), ("tabla_3_2_sintesis", P4), ("aporte_subcuencas", SUBT), ("transito_tramo", TRAMO), ("calibracion", CAL), ("diseno_calibrado", DISCAL), ("valores_calibraciones", PROP), ("valores_diseno_calibrado", PCAL), ("valores_sensibilidad", VSENS), ("corridas_que_faltan", PLAN), ("sensibilidad", SENS)):
+for nombre, df in (("expediente_P3_resultados", EXP), ("registro_simulaciones", REVISION), ("parametros", PAR), ("tabla_3_2_sintesis", P4), ("aporte_subcuencas", SUBT), ("transito_tramo", TRAMO), ("calibracion", CAL), ("diseno_calibrado", DISCAL), ("hoja_de_valores", VALORES), ("corridas_que_faltan", PLAN), ("sensibilidad", SENS)):
     if df is not None: df.to_csv(f"salidas/{nombre}_{CUENCA}_{SLUG}.csv", index=nombre == "calibracion", encoding="utf-8-sig")
 paquete = shutil.make_archive(f"Practica3_Resultados_{CUENCA}_{SLUG}", "zip", "salidas"); print("✅ Paquete:", paquete)
 try:

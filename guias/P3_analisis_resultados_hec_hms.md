@@ -1,0 +1,119 @@
+# Guía · Práctica 3 · Parte 2 — Resultados de HEC-HMS: calibrar y analizar
+
+[← Índice de guías](README.md) · Cuaderno: [`P3_analisis_resultados_hec_hms.ipynb`](../notebooks/P3_analisis_resultados_hec_hms.ipynb) ·
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_analisis_resultados_hec_hms.ipynb)
+
+**Pregunta que responde:** ¿qué dicen mis simulaciones de HEC-HMS sobre las crecidas de mi cuenca, y qué tan bien reproduce el modelo una crecida real?
+**Alimenta:** capítulo 3, apartados 3.1 a 3.7, en su versión final y en el proyecto integrador. **No cambia la formativa**, que se entrega como dice su [guía](formativa_U3_hec_hms.md).
+**Empieza cuando** terminaste la [parte 1](P3_insumos_hec_hms.md) y tienes corridas las tres tormentas y el evento inicial.
+**Tiempo aproximado:** 3 minutos por ejecución, más 30 a 60 minutos de corridas en HEC-HMS.
+
+---
+
+## 1. Antes de empezar
+
+- La **carpeta de tu proyecto de HEC-HMS** (la que contiene el archivo `.hms`) comprimida en ZIP. Cierra HEC-HMS antes de comprimirla. **No hay que copiar nada a Excel.**
+- Tu tiempo de concentración (capítulo 1) y tu lluvia de diseño P24 de 10, 25 y 100 años (capítulo 2).
+- Opcional: el `.gpkg` de tu cuenca (Práctica 1, paso 2), para que la lluvia del evento sea la de tu cuenca y no la de la cuenca oficial.
+- **A mano:** escribe cuántas veces mayor crees que será el pico de 100 años que el de 10 años.
+
+## 2. Cómo correrlo
+
+1. Guarda una copia en Drive. En el bloque 1 llena `ESTUDIANTE`, `CUENCA`, `TC_H` y `P24`.
+2. Ejecuta las celdas en orden y, en **Elegir archivos**, sube el ZIP (y el `.gpkg` si lo tienes).
+3. Revisa la tabla del bloque 2: qué **papel** le dio a cada corrida. Si uno está mal, corrígelo en `PAPEL`, por ejemplo `{"Run_3": "T25"}`, y vuelve a ejecutar.
+4. Mira la lista **¿Qué corridas tengo y cuáles me faltan?** y haz las que faltan con los valores que te da el cuaderno (sección 2.1).
+5. Vuelve a comprimir y a subir la carpeta **completa** del proyecto. Repite hasta que la lista diga «nada obligatorio».
+6. Descarga el ZIP del último bloque.
+
+### 2.1 Las corridas que debes generar en HEC-HMS
+
+| Vuelta | Corrida | ¿Obligatoria? | Qué cambias | De dónde salen los valores |
+|---|---|---|---|---|
+| Parte 1 | `P4_T10`, `P4_T25`, `P4_T100`, `P5_evento_inicial` | Sí | Nada: valores de tu libro | Parte 1 |
+| Parte 1 | `P3_T25_agregado` | Recomendada | Toda la cuenca como una subcuenca | Parte 1 |
+| 1 | `P5_calib_1` | **Sí** | Solo el **CN** (con su Ia) | Bloque 5B |
+| 1 | `P5_calib_2` | **Sí** | El CN de `P5_calib_1` y el **retardo** | Bloque 5B |
+| 2 | `P5_T25_calibrado` | **Sí** | CN y retardo de diseño, corregidos | Bloque 5C |
+| 2 | `P5_T10_calibrado`, `P5_T100_calibrado` | Recomendadas | Lo mismo | Bloque 5C |
+| 2 | `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Recomendadas | Un parámetro a la vez | Paso 6 |
+
+**Para cada corrida nueva:** clic derecho en el Basin Model → *Create Copy* → escribe los valores → en el Meteorologic Model, *Basins* →
+**Include Subbasins: Yes** para la copia → *Compute → Create Compute → Simulation Run*. Una **copia por corrida**: si editas el mismo modelo,
+HEC-HMS borra los valores anteriores y el cuaderno ya no puede leer tu retardo.
+
+**Para practicar sin proyecto propio:** pon `EJEMPLO = True`. El cuaderno descarga las corridas del Carrizal que hizo el docente (sección 5).
+
+## 3. Qué obtienes en cada bloque y cómo leerlo
+
+| Bloque | Resultado | Cómo leerlo | Va a |
+|---|---|---|---|
+| 2 | Registro de simulaciones y revisión de la lluvia | Si HEC-HMS recibió menos lluvia que la de tu capítulo 2, falta una hora en el pluviómetro | Anexo (TAC) |
+| Pasos 1 y 2 | Parámetros de cada subcuenca y del tramo | El **CN efectivo** se despeja de la lluvia y el exceso: debe ser igual al que escribiste | 3.1 |
+| Paso 3 | `P3r_01`: HEC-HMS frente al triangular | Misma área, CN y lluvia: la diferencia es del método | 3.2 |
+| Paso 4 | Tabla 3.2, aporte por subcuenca, tramo; `P3r_02` a `P3r_04` | Compara cuánto crece la lluvia, el volumen y el pico. Los picos de las subcuencas no se suman: llegan a horas distintas | 3.3 |
+| Paso 5 | `P3r_05`: evento observado frente a simulado; NSE, RMSE, PBIAS | PBIAS **negativo** = el modelo da agua de más. Mira el NSE **y** el PBIAS: uno puede ser bueno y el otro no | 3.4 |
+| 5B | Valores de `P5_calib_1` y `P5_calib_2` | El CN se busca para que el volumen simulado sea el observado; el retardo, según si tu pico llega tarde, temprano, alto o bajo. Son puntos de partida: puedes seguir calibrando | 3.4 |
+| 5C | Parámetros de diseño calibrados y `P3r_08`: diseño antes y después | Si el CN calibrado queda entre el de diseño y el del evento, lo explica la humedad del suelo y el diseño no cambia. Presenta los dos picos: es una extrapolación | 3.4 |
+| Paso 6 | `P3r_06`: sensibilidad | Si \|IS\| > 1, el pico cambia más que el parámetro | 3.5 |
+| Sesión 3.4 | `P3r_07`: flujo base, BFI y recesión | BFI cerca de 0: el río vive de la lluvia; cerca de 1: del agua subterránea | 3.6 |
+
+Sin los `.dss` salen las tablas, pero no los hidrogramas ni el NSE. Los pasos que no has corrido se saltan.
+
+## 4. Cómo usarlo en el capítulo
+
+Debajo de cada figura escribe un párrafo con cuatro partes: **dato, comparación, por qué y límite**. El expediente
+`expediente_P3_resultados_….csv` trae cada número con su apartado y su unidad.
+
+## 5. Ejemplo resuelto: cuenca del Carrizal
+
+Corridas del docente en HEC-HMS 4.14: tres subcuencas, un tramo, 1 040,4 km², CN medio 71,0. Salen con `EJEMPLO = True`.
+
+| T (años) | P24 (mm) | Qp (m³/s) | Hora del pico | V (mm) | C | q (m³/s/km²) |
+|---|---|---|---|---|---|---|
+| 10 | 94,35 | 825 | 17 | 30,6 | 0,32 | 0,79 |
+| 25 | 110,75 | 1 146 | 17 | 41,9 | 0,38 | 1,10 |
+| 100 | 135,01 | 1 667 | 17 | 59,9 | 0,44 | 1,60 |
+| Razón 100/10 | 1,43 | 2,02 | — | 1,96 | — | — |
+
+**HEC-HMS frente al triangular (3.2).** Para 25 años, HEC-HMS da 1 146 m³/s y el triangular 478 m³/s, 2,4 veces menos,
+con la misma área, CN y lluvia. El triangular solo cuenta la lluvia de su duración en exceso (6,6 h: 80 mm, de los que
+escurren 22) y la reparte de forma pareja. HEC-HMS usa las 24 h (escurren 42 mm) y una tormenta con 51 mm en una sola hora.
+*Límite:* ese bloque de una hora es un supuesto de diseño, no una tormenta medida, y el pico depende mucho de él.
+
+**Crecimiento con el periodo de retorno (3.3).** La lluvia de 100 años es 1,43 veces la de 10 años, pero el pico es 2,02 veces
+mayor y C sube de 0,32 a 0,44. Cada subcuenca retiene primero su abstracción inicial (17,5 a 23,4 mm) en cualquier tormenta:
+la lluvia adicional cae cuando esa retención ya se llenó y escurre en mayor proporción.
+*Límite:* el CN es el de humedad media (AMC II); con suelo saturado el pico sería mayor.
+
+**Quién aporta y qué hace el tramo (3.3).** Con 25 años, la subcuenca alta da el pico más grande (512 m³/s) porque tiene la mitad
+del área, pero la baja y la Mosca rinden más por km² (1,57 y 1,55 frente a 0,97 m³/s/km²): su CN es mayor y su retardo menor. El
+tramo solo atenúa 3,9 % (de 820 a 788 m³/s) porque su K es corto (1,56 h). *Límite:* K viene de una velocidad supuesta, no medida.
+
+**Evento de marzo de 1990 (3.4).** El pico simulado (87,6 m³/s) casi iguala al provisto (85,4 m³/s, media diaria) y cae el
+mismo día; NSE = 0,71. Pero el PBIAS es −35 %: el modelo da 27,0 mm y el río 20,0. Por eso el resultado **no es satisfactorio**
+aunque el NSE sea alto. El modelo sube desde el día 21, cuando el río aún no responde, y crea una segunda crecida hacia el
+31 de marzo que el río no muestra. *Límites:* el caudal es provisto (GEOGloWS corregido), no medido; solo hay una corrida,
+así que todavía no es una calibración; y se corrió con un intervalo de 1 día, mayor que 0,29 veces el retardo.
+
+**Lo que le falta a este ejemplo.** El cuaderno pide `P5_calib_1`, `P5_calib_2` y `P5_T25_calibrado`. Para la primera propone bajar el CN 7,5 %
+(de 74,4 / 68,4 / 72,6 a 68,8 / 63,3 / 67,2), porque sobra 35 % de volumen. Esas corridas aún no están hechas en HEC-HMS.
+
+**Dos cosas que este ejemplo enseña a revisar**
+1. **Lluvia:** HEC-HMS recibió 94,35 mm y no 95,4 en T = 10 (tampoco completa en 25 y 100). El primer valor se escribió en la
+   fila de las 00:00, que HEC-HMS no usa; la tormenta quedó corrida una hora y sin su primer bloque. Va en la fila de las 01:00.
+2. **Intervalo:** el evento necesita `Control_Evento` con 15 minutos o 1 hora, aunque la lluvia sea diaria.
+
+## 6. Señales de alerta y qué pasa después
+
+| Lo que ves | Qué hacer |
+|---|---|
+| «No hay archivos .results» | Corre las simulaciones (*Compute*) y sube la carpeta completa |
+| «Falta el .dss» | Subiste solo los `.results`: sube el ZIP de toda la carpeta |
+| «No reconozco para qué sirve…» | Escribe el papel de esa corrida en `PAPEL` |
+| «HEC-HMS recibió … mm y tu capítulo 2 dice …» | Revisa la primera hora del pluviómetro y vuelve a correr |
+| «Varias corridas del evento usan el mismo Basin Model» | Haz una copia por corrida y repite la que se perdió |
+| «Es un cambio grande» (más de 15 % en el CN) | La humedad antecedente supuesta quizá no representa ese día: discútelo en 3.4 |
+| «Se corrió con Δt = 24 h» | Cambia el intervalo en *Control Specifications* y repite la corrida |
+
+El expediente del capítulo 3 se une al de los capítulos 1 y 2 para el proyecto integrador; la Unidad IV parte del BFI de la sesión 3.4.

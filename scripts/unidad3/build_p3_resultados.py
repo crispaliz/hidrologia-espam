@@ -1,5 +1,6 @@
 """Genera notebooks/P3_analisis_resultados_hec_hms.ipynb (Práctica 3: análisis de los resultados de HEC-HMS).
 
+El cuaderno lee directamente la carpeta del proyecto de HEC-HMS (.results, .dss y .basin); no usa Excel.
 Uso:  python scripts/unidad3/build_p3_resultados.py notebooks/P3_analisis_resultados_hec_hms.ipynb
 """
 import os, sys
@@ -7,193 +8,309 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from common import md, code, save
 
 md(r"""
-# Práctica 3 · Análisis de los resultados de HEC-HMS
+# Práctica 3 · Parte 2 · Resultados de HEC-HMS: calibrar y analizar
 ### Hidrología (1CIA-502) · Ingeniería Ambiental · ESPAM MFL · Unidad III (modelación)
 **Docente:** Ing. Cristian Paliz Acosta, MSc.
 
-Este cuaderno **no corre HEC-HMS**: lee lo que tú simulaste y lo convierte en tablas, figuras y el expediente del
-capítulo 3. Solo necesitas el libro `HMS_<cuenca>_<estudiante>.xlsx` que te dio el cuaderno de insumos, con:
+**Empieza aquí cuando ya terminaste la parte 1** (`P3_insumos_hec_hms`): tu proyecto de HEC-HMS tiene corridas las tres
+tormentas de diseño y el evento inicial. En esta parte subes ese proyecto, el cuaderno te dice **qué corridas te faltan y
+con qué valores**, las haces en HEC-HMS y vuelves a subir el proyecto.
 
-- la tabla de resultados de cada simulación pegada en la celda **A1** de su hoja (`P3_T25_agregado`, `P4_T25`, …);
-- la hoja **Registro** con las columnas amarillas llenas.
+| Vuelta | Subes el ZIP del proyecto con | El cuaderno te da | Luego corres en HEC-HMS |
+|---|---|---|---|
+| **1** | Lo de la parte 1: `P4_T10`, `P4_T25`, `P4_T100`, `P5_evento_inicial` (y `P3_T25_agregado`) | Pasos 3 y 4 completos, desempeño inicial y los valores de las calibraciones | `P5_calib_1` y `P5_calib_2` (**mínimo dos**) |
+| **2** | Lo anterior y las calibraciones | Cuál calibración es mejor y los parámetros calibrados para las tormentas de diseño | `P5_T25_calibrado`, y también `P5_T10_calibrado` y `P5_T100_calibrado`; las cuatro `P6_…` de sensibilidad |
+| **3** | Todo | El análisis completo, las figuras y el expediente del capítulo 3 | Nada más |
 
-Las hojas que sigan vacías se saltan: ejecuta este cuaderno **al final de cada sesión**, con lo que llevas.
+Siempre subes **un solo archivo**: la carpeta completa del proyecto en ZIP. No hace falta separar las corridas nuevas.
 
-> **Formativa de la Unidad III (2 puntos).** Se entrega cuando ya corriste **todos** los pasos (1 a 6), **hasta el
-> domingo 27 de diciembre de 2026 a las 23:59**, en el aula virtual: el libro `HMS_<cuenca>_<estudiante>.xlsx` con el Registro
-> completo y el ZIP que descarga el bloque «Expediente del capítulo 3 y descarga». El registro de simulaciones es la
-> evidencia de la TAC.
+Este cuaderno **no corre HEC-HMS**: lee los archivos que HEC-HMS guardó al simular y los convierte en las tablas,
+las figuras y el expediente del capítulo 3. **No tienes que copiar nada a Excel**: subes la carpeta de tu proyecto
+comprimida en ZIP y el cuaderno encuentra tus corridas.
+
+| Archivo de HEC-HMS | Qué trae | Qué sale en este cuaderno |
+|---|---|---|
+| `RUN_<corrida>.results` (carpeta `results`) | El resumen de cada elemento: pico, hora, volumen, lluvia y pérdidas | Todas las tablas: picos, C, caudal específico, aporte por subcuenca, tramo |
+| `<corrida>.dss` | Las series: el caudal, la lluvia y las pérdidas en cada intervalo | Los hidrogramas, el NSE y la figura de lluvia y pérdidas |
+| `<modelo>.basin` | Los parámetros que escribiste: área, CN, Ia, retardo, Muskingum | La tabla de parámetros y «qué cambiaste» entre corridas |
+
+Si solo tienes los `.results`, súbelos sueltos: salen las tablas, pero no los hidrogramas ni el NSE.
+
+> **Formativa de la Unidad III.** Se entrega como dice su [guía](https://github.com/crispaliz/hidrologia-espam/blob/main/guias/formativa_U3_hec_hms.md). Este cuaderno no la cambia:
+> es la práctica cuyos resultados llevas después a la versión final del capítulo 3 y al proyecto integrador.
 
 ## Los pasos de la Práctica 3, tal como están en el aula virtual
 | Sesión | Paso (aula virtual) | Bloque de este cuaderno | Apartado del capítulo 3 |
 |---|---|---|---|
 | 3.1 | **Paso 1.** Esquema conceptual de la cuenca y reconocimiento de HEC-HMS | — (cuaderno de insumos) | 3.1 |
-| 3.1 | **Paso 2.** Configuración del proyecto con los parámetros del capítulo 2 | — (cuaderno de insumos) | 3.1 |
+| 3.1 | **Paso 2.** Configuración del proyecto con los parámetros del capítulo 2 | Pasos 1 y 2: tabla de parámetros | 3.1 |
 | 3.2 | **Paso 3.** Simulación de la tormenta de 25 años y contraste con el hidrograma triangular del capítulo 2 | Paso 3 | 3.2 |
 | 3.2 | **Paso 4.** Tránsito por el cauce principal y simulación de las tormentas de 10 y 100 años | Paso 4 | 3.3 |
-| 3.3 | **Paso 5.** Calibración con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5 | 3.4 |
+| 3.3 | **Paso 5.** Calibración con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5: 5A desempeño · 5B valores de las calibraciones · 5C tormentas de diseño con el modelo calibrado | 3.4 |
 | 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6 | 3.5 |
 | 3.4 | Separación del flujo base en un hidrograma real de la cuenca y cierre del capítulo 3 | Sesión 3.4 | 3.6 y 3.7 |
 
-Los bloques 1 y 2 (configuración y lectura del libro) se ejecutan siempre. Al final, el bloque «Expediente del
-capítulo 3 y descarga» junta todo lo que ya tengas.
+Los pasos que aún no has corrido se saltan: puedes ejecutar el cuaderno con lo que lleves.
 """)
 
 md(r"""
-## Cómo copiar los resultados de HEC-HMS al libro
-1. En HEC-HMS, pestaña **Results** → tu simulación → elemento `Salida` → **Time-Series Table**.
-2. Haz clic dentro de la tabla, **Ctrl+A** (seleccionar todo) y **Ctrl+C** (copiar).
-3. En el libro de Excel (o Google Sheets), ve a la hoja con el **mismo nombre de la simulación**, haz clic en la
-   celda **A1** y **Ctrl+V**. No importa si se copian o no los encabezados: el cuaderno los reconoce.
-4. Del **Summary Table** de `Salida`, anota en la hoja **Registro** el caudal pico, la hora del pico y el volumen.
-5. Guarda el libro como `.xlsx` (en Google Sheets: *Archivo → Descargar → Microsoft Excel*).
+## Cómo preparar el ZIP de tu proyecto
+1. Guarda y **cierra** HEC-HMS (si queda abierto, los `.dss` pueden estar incompletos).
+2. Busca la carpeta del proyecto: es la que contiene el archivo `.hms`.
+3. Clic derecho sobre la carpeta → **Comprimir** (o *Enviar a → Carpeta comprimida*). Sube ese ZIP completo.
+4. Opcional: sube también el `.gpkg` de tu cuenca (Práctica 1, paso 2). Con él, la lluvia diaria del evento se calcula
+   sobre **tu** cuenca; sin él se usa la cuenca oficial.
 
-> **Mano antes que modelo.** Antes de ejecutar cada bloque, mira el Summary de HEC-HMS y escribe en tu cuaderno qué
-> esperas ver: ¿el pico semidistribuido será mayor o menor que el agregado? ¿Qué parámetro moverá más el pico?
+> **Mano antes que modelo.** Antes de ejecutar cada bloque, mira el Summary de HEC-HMS y escribe qué esperas ver:
+> ¿el pico de 100 años será el doble del de 10 años? ¿Qué subcuenca aportará más?
 """)
 
 md(r"""
 ## 1 · CONFIGURACIÓN ✍️ (única celda que editas)
-- **ESTUDIANTE** y **CUENCA:** los mismos del cuaderno de insumos.
-- **SIM_FINAL:** nombre de tu calibración final (p. ej. `"P5_calib_3"`). Con `None` se usa la que marcaste con «sí» en
-  el Registro y, si no marcaste ninguna, la de mejor Nash-Sutcliffe.
+- **ESTUDIANTE** y **CUENCA:** los mismos de las otras prácticas. `CUENCA` es la cuenca oficial que contiene la tuya.
+- **TC_H:** tu tiempo de concentración del capítulo 1, en horas. Con él se calcula el hidrograma triangular (paso 3).
+- **P24:** tu lluvia de diseño de 24 h del capítulo 2, en mm. El cuaderno revisa que sea la que recibió HEC-HMS.
+- **ESTACION_Q:** estación de caudal de la Práctica 1, paso 3 (`None` = la de tu cuenca).
+- **SIM_FINAL:** nombre de tu calibración final. Con `None` se usa la de mejor Nash-Sutcliffe.
+- **EJEMPLO:** con `True` no subes nada: el cuaderno descarga del GitHub el proyecto de HEC-HMS del **Carrizal** que corrió
+  el docente. Sirve para ver cómo se lee cada resultado antes de usar el tuyo. No es para copiarlo en tu capítulo.
+- **PAPEL:** solo si el bloque 2 no reconoce una corrida. Escribe su nombre y para qué sirve, por ejemplo
+  `{"Run_3": "T25", "Run_5": "evento", "Prueba": "CN+10"}`. Papeles posibles: `T10`, `T25`, `T100`, `T25 agregado`,
+  `evento`, `T10 calibrado`, `T25 calibrado`, `T100 calibrado`, `CN-10`, `CN+10`, `Lag-20`, `Lag+20` y `omitir`.
 """)
-code(r'''
+code(r"""
 ESTUDIANTE = "Apellidos Nombres"
-CUENCA     = "Carrizal"
+CUENCA     = "Carrizal"                        # Ayampe · Carrizal · Chone · Jama · Jipijapa · Portoviejo
+TC_H       = None                              # horas, p. ej. 10.8
+P24        = {10: None, 25: None, 100: None}   # mm, p. ej. {10: 95.4, 25: 112.0, 100: 136.5}
+ESTACION_Q = None
 SIM_FINAL  = None
-''')
+PAPEL      = {}
+EJEMPLO    = False                             # True = proyecto resuelto del Carrizal, sin subir nada
+""")
 
 md(r"""
-## 2 · Subir el libro y leer las simulaciones
-Al ejecutar aparece **Elegir archivos**: sube tu `HMS_<cuenca>_<estudiante>.xlsx`. Para cada hoja, el cuaderno
-reconoce la fecha, la hora y la columna de caudal de salida (*Outflow*), y te dice qué columna usó.
+## 2 · Subir el proyecto y leer las corridas
+Al ejecutar aparece **Elegir archivos**: sube el ZIP (o los `.results` y `.dss` sueltos). La tabla dice qué corridas
+encontró, **qué papel** les dio y si tienen serie. Revísala antes de seguir: si un papel está mal, corrígelo en `PAPEL`.
+
+El papel se deduce del nombre de la corrida y de su modelo meteorológico: `Run_T25` o `Met_T25` es la tormenta de
+25 años; «evento» o «calib» es una corrida del evento; una tormenta de diseño con «calib» en el nombre (`P5_T25_calibrado`) es
+esa tormenta con el modelo ya calibrado; un modelo con una sola subcuenca es el agregado.
 """)
-code(r'''
-import os, glob, re, datetime as dt, unicodedata, warnings, shutil
+code(r"""
+!pip install -q hecdss
+""")
+code(r"""
+import os, glob, re, zipfile, shutil, unicodedata, warnings, datetime as dt
+import xml.etree.ElementTree as ET
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
 from IPython.display import display
 warnings.filterwarnings("ignore")
 SLUG = unicodedata.normalize("NFKD", ESTUDIANTE).encode("ascii", "ignore").decode().replace(" ", "_")
 for d in ("salidas", "entradas"): os.makedirs(d, exist_ok=True)
-try:
-    from google.colab import files
-    for nombre, contenido in files.upload().items():
-        open(os.path.join("entradas", nombre), "wb").write(contenido)
-except ImportError:
-    print("Fuera de Colab: se lee el libro que esté en la carpeta 'entradas/'.")
-libros = sorted(glob.glob("entradas/HMS_*.xlsx")) or sorted(glob.glob("entradas/*.xlsx"))
-if not libros: raise SystemExit("❌ No subiste el libro HMS_<cuenca>_<estudiante>.xlsx del cuaderno de insumos.")
-LIBRO = pd.ExcelFile(libros[-1]); print("✅ Libro:", os.path.basename(libros[-1]))
-hoja = lambda n: pd.read_excel(LIBRO, n)
-DATOS = hoja("Datos").set_index("Dato").Valor
-A_KM2 = float(DATOS["Área de la cuenca (km²)"]); DT_MIN = float(DATOS["Δt (min)"])
-REG = hoja("Registro"); REF = hoja("Referencia_U2"); HREF = hoja("Referencia_U2_hidrogramas").set_index("hora")
-EV = hoja("Evento"); EV["fecha"] = pd.to_datetime(EV["fecha"])
-CTRL = hoja("Control").set_index("Nombre")
-if str(DATOS["Cuenca"]) != CUENCA: print(f"⚠️  El libro es de la cuenca {DATOS['Cuenca']}, pero en la celda 1 pusiste {CUENCA}.")
+if EJEMPLO:
+    import urllib.request
+    ENT = "ejemplo_carrizal"; os.makedirs(ENT, exist_ok=True)
+    urllib.request.urlretrieve("https://raw.githubusercontent.com/crispaliz/hidrologia-espam/main/datos/hms_carrizal.zip", f"{ENT}/hms_carrizal.zip")
+    CUENCA, TC_H, P24 = "Carrizal", 10.8, {10: 95.4, 25: 112.0, 100: 136.5}      # capítulos 1 y 2 de esa cuenca
+    print("Ejemplo: proyecto de HEC-HMS del Carrizal (docente), con su tc y su lluvia de diseño.")
+else:
+    ENT = "entradas"
+    try:
+        from google.colab import files
+        for nombre, contenido in files.upload().items():
+            with open(os.path.join(ENT, os.path.basename(nombre)), "wb") as f_: f_.write(contenido)
+    except ImportError:
+        print("Fuera de Colab: se leen los archivos que estén en la carpeta 'entradas/'.")
+for z in glob.glob(f"{ENT}/*.zip"):
+    with zipfile.ZipFile(z) as zf: zf.extractall(os.path.join(ENT, "proyecto_" + os.path.basename(z)[:-4]))
+TODOS = [f for f in glob.glob(f"{ENT}/**/*", recursive=True) if os.path.isfile(f)]
+def buscar(ext): return sorted(f for f in TODOS if f.lower().endswith(ext))
 
-MESES = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
-MESES.update({"ene": 1, "abr": 4, "ago": 8, "dic": 12})
-def a_fecha(v):
-    """Fecha de HEC-HMS ('01Jan2026'), de Excel (datetime) o texto común."""
-    if isinstance(v, (pd.Timestamp, dt.datetime)): return pd.Timestamp(v).normalize()
-    if isinstance(v, dt.date): return pd.Timestamp(v)
-    s = str(v).strip()
-    m = re.match(r"^(\d{1,2})[\s\-/]?([A-Za-z]{3})[a-z]*[\s\-/,]?(\d{4})", s)
-    if m and m.group(2).lower() in MESES: return pd.Timestamp(int(m.group(3)), MESES[m.group(2).lower()], int(m.group(1)))
-    try: return pd.Timestamp(pd.to_datetime(s, dayfirst=True)).normalize()
-    except Exception: return pd.NaT
-def a_horas(v):
-    """Hora como número de horas: '00:30' → 0.5 ; '24:00' → 24 ; objeto time de Excel ; fracción de día."""
-    if isinstance(v, dt.time): return v.hour + v.minute / 60 + v.second / 3600
-    if isinstance(v, (pd.Timestamp, dt.datetime)): return v.hour + v.minute / 60
-    if isinstance(v, (int, float, np.floating)) and not pd.isna(v) and 0 <= v < 1: return float(v) * 24
-    m = re.match(r"^\s*(\d{1,2}):(\d{2})", str(v))
-    return int(m.group(1)) + int(m.group(2)) / 60 if m else np.nan
-def numero(v):
-    if isinstance(v, (int, float, np.floating)): return float(v)
-    try: return float(str(v).replace(",", ".").strip())
-    except ValueError: return np.nan
+MES = {m: i + 1 for i, m in enumerate("january february march april may june july august september october november december".split())}
+def fecha_hms(s):
+    # '1 January 2026, 17:00' → Timestamp ; '24:00' pasa al día siguiente
+    m = re.match(r"\s*(\d{1,2})\s*([A-Za-z]+)\s*(\d{4}),?\s*(\d{1,2}):(\d{2})", str(s))
+    if not m or m.group(2).lower() not in MES: return pd.NaT
+    return pd.Timestamp(int(m.group(3)), MES[m.group(2).lower()], int(m.group(1))) + pd.Timedelta(hours=int(m.group(4)), minutes=int(m.group(5)))
 
-def leer_sim(nombre, tramo=False):
-    """Serie de caudal de una hoja pegada desde HEC-HMS. Devuelve (DataFrame con índice de tiempo, mensaje)."""
-    if nombre not in LIBRO.sheet_names: return None, "no existe la hoja"
-    raw = pd.read_excel(LIBRO, nombre, header=None, dtype=object)
-    if raw.shape[0] < 3: return None, "vacía"
-    # Encabezados: la fila (de las 5 primeras) que contiene 'date' o 'fecha'
-    fila_h = next((i for i in range(min(5, len(raw))) if any(re.search(r"date|fecha|outflow|flow", str(x), re.I) for x in raw.iloc[i])), None)
-    if fila_h is not None:
-        cab = [str(x) for x in raw.iloc[fila_h]]; datos = raw.iloc[fila_h + 1:].reset_index(drop=True)
-    else:
-        cab = [f"col{j}" for j in range(raw.shape[1])]; datos = raw
-    datos = datos.dropna(how="all")
-    # Fecha y hora: primeras columnas que se dejan leer como tales
-    fechas = datos.iloc[:, 0].map(a_fecha); horas = datos.iloc[:, 1].map(a_horas) if datos.shape[1] > 1 else pd.Series(np.nan, index=datos.index)
-    if fechas.notna().mean() < 0.8: return None, "no se reconoce la columna de fechas (la primera)"
-    if horas.notna().mean() < 0.8:
-        t = pd.to_datetime(datos.iloc[:, 0], errors="coerce"); ini_num = 1
-    else:
-        t = fechas + pd.to_timedelta(horas, unit="h"); ini_num = 2          # '24:00' pasa solo al día siguiente
-    num = datos.iloc[:, ini_num:].apply(lambda c: c.map(numero)); num.columns = cab[ini_num:ini_num + num.shape[1]]
-    num = num.loc[:, num.notna().mean() > 0.5]
-    if num.empty: return None, "no hay columnas de caudal"
-    num.index = pd.DatetimeIndex(t); num = num[num.index.notna()]
-    nombres = [c.lower() for c in num.columns]
-    if tramo:
-        ent = next((c for c in num.columns if "inflow" in c.lower()), num.columns[0])
-        sal = next((c for c in num.columns if "outflow" in c.lower()), num.columns[min(1, num.shape[1] - 1)])
-        return pd.DataFrame({"entrada": num[ent], "salida": num[sal]}), f"entrada = «{ent}», salida = «{sal}»"
-    obs_col = next((c for c in num.columns if "observ" in c.lower()), None)
-    col = next((c for c in num.columns if "outflow" in c.lower()), None) or next((c for c in num.columns if "total flow" in c.lower()), None)
-    if col is None:
-        cands = [c for c in num.columns if c != obs_col]
-        if len(cands) == 1: col = cands[0]
-        else:   # la salida de una unión es la suma de sus entradas
-            err = {c: np.nanmean(np.abs(num[c] - num[[x for x in cands if x != c]].sum(axis=1))) / (num[c].abs().mean() + 1e-9) for c in cands}
-            col = min(err, key=err.get)
-            if err[col] > 0.02: col = max(cands, key=lambda c: num[c].sum())
-    out = pd.DataFrame({"Q": num[col]})
-    if obs_col: out["Q_obs_hms"] = num[obs_col]
-    return out, f"caudal de salida = «{col}»" + (f" · observado = «{obs_col}»" if obs_col else "")
+def leer_results(ruta):
+    # Un archivo RUN_*.results es XML: un bloque BasinElement por cada subcuenca, tramo, unión y salida
+    r = ET.parse(ruta).getroot()
+    desc = r.findtext("Description") or ""
+    parte = lambda c: (re.search(c + r":\s*([^,]+?)\s*(?:,|$)", desc) or [None, ""])[1]
+    c = {"nombre": r.findtext("RunName"), "ruta": ruta, "basin": parte("Basin"), "met": parte("Meteorology"), "control": parte("Control"),
+         "ejecutada": fecha_hms(r.findtext("ExecutionTime")), "ini": fecha_hms(r.findtext("StartTime")), "fin": fecha_hms(r.findtext("EndTime")), "elem": {}}
+    for b in r.iter("BasinElement"):
+        e = {"tipo": b.get("type"), "area": float(b.find("DrainageArea").get("area")), "series": {}}
+        for m in b.iter("StatisticMeasure"):
+            k, v = m.get("type"), m.get("value")
+            if k.endswith("Time"): e[k] = fecha_hms(v)
+            else:
+                try: e[k] = float(v)
+                except (TypeError, ValueError): pass
+        for s in b.iter("TimeSeries"):
+            e["series"][s.find("TimeSeriesType").get("type")] = (s.findtext("DssFileName"), s.findtext("DssPathname"))
+        c["elem"][b.get("name")] = e
+    c["subs"] = [n for n, e in c["elem"].items() if e["tipo"] == "Subbasin"]
+    a_max = max(e["area"] for e in c["elem"].values())
+    c["salida"] = [n for n, e in c["elem"].items() if abs(e["area"] - a_max) < 1e-6 * a_max][-1]     # el último que recibe toda la cuenca
+    return c
 
-SIMS = {}
-print(f"{'Simulación':<20} Estado")
-for n in REG["Simulación (hoja)"]:
-    s, msg = leer_sim(n, tramo=n.startswith("P4_tramo"))
-    if s is not None:
-        SIMS[n] = s; print(f"✅ {n:<18} {len(s)} filas · {s.index.min():%d/%m/%Y %H:%M} → {s.index.max():%d/%m/%Y %H:%M} · {msg}")
-    else:
-        print(f"·  {n:<18} {msg}")
-if not SIMS: raise SystemExit("❌ Ninguna hoja tiene resultados. Pega las tablas de HEC-HMS en la celda A1 de cada hoja.")
+def deducir_papel(c):
+    n = c["nombre"]; t = n + " " + c["met"]
+    if n in PAPEL: return PAPEL[n]
+    tor = re.search(r"T[_ ]?(\d{2,3})(?!\d)", c["met"], re.I)
+    if tor and re.search(r"calib", n + " " + c["basin"], re.I): return f"T{int(tor.group(1))} calibrado"
+    if re.search(r"event|calib", t, re.I): return "evento"
+    m = re.search(r"(CN|Lag).*?(menos|mas|más|-|\+)\s*_?(\d+)", n, re.I)
+    if m: return ("CN" if m.group(1).lower() == "cn" else "Lag") + ("-" if m.group(2) in ("menos", "-") else "+") + m.group(3)
+    m = tor or re.search(r"T[_ ]?(\d{2,3})(?!\d)", n, re.I)
+    if m: return f"T{int(m.group(1))}" + (" agregado" if len(c["subs"]) == 1 else "")
+    return "?"
 
-def resumen(q):
-    """Pico, hora del pico y volumen (mm sobre la cuenca) de una serie de caudal."""
-    dt_h = np.median(np.diff(q.index.values).astype("timedelta64[s]").astype(float)) / 3600
-    return q.max(), q.idxmax(), q.sum() * dt_h * 3600 / (A_KM2 * 1e3)
+RES = {}
+for f in buscar(".results"):
+    try: c = leer_results(f)
+    except Exception as e: print(f"⚠️  No se pudo leer {os.path.basename(f)}: {e}"); continue
+    if c["nombre"] not in RES or c["ejecutada"] > RES[c["nombre"]]["ejecutada"]: RES[c["nombre"]] = c
+if not RES: raise SystemExit("❌ No hay archivos .results. Corre tus simulaciones en HEC-HMS (Compute) y sube la carpeta del proyecto en ZIP.")
 
-# Revisión del Registro: lo que copiaste del Summary frente a la tabla
-filas = []
-for _, r in REG.iterrows():
-    n = r["Simulación (hoja)"]; s = SIMS.get(n)
-    if s is None or n.startswith("P4_tramo"): continue
-    qp, tpk, vol = resumen(s.Q); escrito = numero(r["Caudal pico HEC-HMS (m³/s)"])
-    est = "✍️ falta en el Registro" if pd.isna(escrito) else ("✅" if abs(escrito / qp - 1) <= 0.02 else "⚠️ no coincide: revisa la copia")
-    filas.append((n, r["Paso"], r["Qué cambiaste / descripción"], qp, tpk, vol, escrito, est))
-REVISION = pd.DataFrame(filas, columns=["Simulación", "Paso", "Descripción", "Qp tabla (m³/s)", "Hora del pico", "Volumen (mm)", "Qp en el Registro", "Revisión"])
-print(f"\nRegistro de simulaciones (evidencia de TAC): {len(REVISION)} simulaciones con resultados")
+# Series de los .dss
+DSS = {os.path.basename(f).lower(): f for f in buscar(".dss")}
+if DSS:
+    from hecdss import HecDss
+    HecDss.set_global_debug_level(0)
+def serie(c, elemento, tipo="Outflow"):
+    # Serie de un elemento, o None si falta el .dss
+    archivo, ruta = c["elem"][elemento]["series"].get(tipo, (None, None))
+    if not archivo or os.path.basename(archivo).lower() not in DSS: return None
+    try:
+        with HecDss(DSS[os.path.basename(archivo).lower()]) as d:
+            r = d.get(ruta, c["ini"].to_pydatetime(), c["fin"].to_pydatetime())
+        s = pd.Series(np.asarray(r.values, float), index=pd.DatetimeIndex(r.times))
+        s = s[(s > -1e30) & (s.index >= c["ini"]) & (s.index <= c["fin"])]
+        return s if len(s) > 1 else None
+    except Exception as e:
+        print(f"⚠️  No se pudo leer la serie de {elemento} en {archivo}: {e}"); return None
+def intervalo_h(c):
+    # Intervalo de cálculo: parte E de la ruta DSS ('1HOUR', '15MIN', '1DAY')
+    ruta = c["elem"][c["salida"]]["series"].get("Outflow", ("", ""))[1]
+    m = re.search(r"/(\d+)(MIN|HOUR|DAY)", ruta or "", re.I)
+    return int(m.group(1)) * {"MIN": 1 / 60, "HOUR": 1, "DAY": 24}[m.group(2).upper()] if m else np.nan
+
+for c in RES.values():
+    c["papel"] = deducir_papel(c); c["Q"] = serie(c, c["salida"]); c["dt"] = intervalo_h(c)
+    s = c["elem"][c["salida"]]; c["qp"], c["tpk"], c["vol"] = s["Outflow Maximum"], s["Outflow Maximum Time"], s["Outflow Depth"]
+    ar = np.array([c["elem"][n]["area"] for n in c["subs"]])
+    c["P"], c["Pe"] = [float(np.average([c["elem"][n].get(k, np.nan) for n in c["subs"]], weights=ar)) for k in ("Precipitation Total", "Excess Total")]
+    if c["Q"] is not None and abs(c["Q"].max() / c["qp"] - 1) > 0.01:
+        print(f"⚠️  {c['nombre']}: el pico del .dss ({c['Q'].max():.1f}) no es el del .results ({c['qp']:.1f}). Vuelve a correr la simulación.")
+
+POR_PAPEL = {}
+for c in sorted(RES.values(), key=lambda c: c["ejecutada"]):
+    if c["papel"] in POR_PAPEL and c["papel"] not in ("evento", "?", "omitir"):
+        print(f"⚠️  Hay dos corridas con el papel {c['papel']}: se usa la más reciente ({c['nombre']}).")
+    POR_PAPEL[c["papel"]] = c
+EVENTOS = [c for c in sorted(RES.values(), key=lambda c: c["ejecutada"]) if c["papel"] == "evento"]
+INICIAL = next((c for c in EVENTOS if re.search("inicial", c["nombre"], re.I)), None) or next((c for c in EVENTOS if not re.search("calib", c["nombre"], re.I)), None)
+CALIBS = [c for c in EVENTOS if c is not INICIAL]
+A_KM2 = max(c["elem"][c["salida"]]["area"] for c in RES.values())
+
+REVISION = pd.DataFrame([(c["nombre"], c["papel"], c["basin"], c["met"], c["ejecutada"], c["dt"], c["qp"], c["tpk"], c["vol"],
+                          "sí" if c["Q"] is not None else "no (falta el .dss)") for c in sorted(RES.values(), key=lambda c: c["ejecutada"])],
+                        columns=["Corrida", "Papel", "Basin Model", "Meteorologic Model", "Ejecutada", "Δt (h)", "Qp (m³/s)", "Hora del pico", "Volumen (mm)", "¿Hidrograma?"])
+print(f"Registro de simulaciones (evidencia de TAC): {len(RES)} corridas · área en la salida {A_KM2:.1f} km²")
 display(REVISION.round(2))
-''')
+for c in RES.values():
+    if c["papel"] == "?": print(f"⚠️  No reconozco para qué sirve «{c['nombre']}»: escríbelo en PAPEL (bloque 1).")
+if any(c["Q"] is None for c in RES.values()): print("ℹ️  Sin .dss no hay hidrogramas ni NSE: sube el ZIP de toda la carpeta del proyecto.")
+for T, p_ in P24.items():
+    c = POR_PAPEL.get(f"T{T}")
+    if p_ and c and abs(c["P"] / p_ - 1) > 0.005:
+        print(f"⚠️  T = {T}: HEC-HMS recibió {c['P']:.2f} mm y tu capítulo 2 dice {p_:.1f} mm ({c['P'] - p_:+.2f} mm). "
+              "Suele faltar la primera hora: la primera fila del pluviómetro va a la hora 01:00, no a las 00:00.")
+""")
+
+md(r"""
+### ¿Qué corridas tengo y cuáles me faltan?
+Las **obligatorias** son las de la parte 1, **dos calibraciones o más** y la tormenta de 25 años con el modelo calibrado.
+Con las de 10 y 100 años calibradas completas la comparación. Las demás enriquecen el capítulo.
+""")
+code(r"""
+def nombre_de(p): return POR_PAPEL[p]["nombre"] if p in POR_PAPEL else ""
+LISTA = [("1", "P4_T10", "Tormenta de 10 años", nombre_de("T10"), "obligatoria", "Parte 1"), ("1", "P4_T25", "Tormenta de 25 años", nombre_de("T25"), "obligatoria", "Parte 1"),
+         ("1", "P4_T100", "Tormenta de 100 años", nombre_de("T100"), "obligatoria", "Parte 1"), ("1", "P5_evento_inicial", "Evento, antes de calibrar", INICIAL["nombre"] if INICIAL else "", "obligatoria", "Parte 1"),
+         ("1", "P3_T25_agregado", "Toda la cuenca como una subcuenca", nombre_de("T25 agregado"), "recomendada", "Parte 1")]
+for i in range(max(2, len(CALIBS))): LISTA.append(("2", f"P5_calib_{i + 1}", "Calibración del evento", CALIBS[i]["nombre"] if i < len(CALIBS) else "", "obligatoria" if i < 2 else "adicional", "Bloque 5B"))
+for T, o in ((25, "obligatoria"), (10, "recomendada"), (100, "recomendada")): LISTA.append(("2", f"P5_T{T}_calibrado", f"Tormenta de {T} años con el modelo calibrado", nombre_de(f"T{T} calibrado"), o, "Bloque 5C"))
+for p, n in (("CN-10", "P6_CN_menos10"), ("CN+10", "P6_CN_mas10"), ("Lag-20", "P6_Lag_menos20"), ("Lag+20", "P6_Lag_mas20")): LISTA.append(("2", n, "Sensibilidad de la tormenta de 25 años", nombre_de(p), "recomendada", "Paso 6"))
+PLAN = pd.DataFrame([(a, b, c_, "✅ " + d if d else "⬜ falta", e, g) for a, b, c_, d, e, g in LISTA], columns=["Parte", "Corrida", "Para qué", "¿Está en tu proyecto?", "Tipo", "Dónde están sus valores"])
+display(PLAN)
+falta = [b for _, b, _, d, e, _ in LISTA if not d and e == "obligatoria"]
+print("Te falta(n) por correr:", ", ".join(falta) if falta else "nada obligatorio. Puedes cerrar el capítulo 3.")
+""")
 
 md(r"""
 ---
-## Pasos 1 y 2 · Sesión 3.1
+## Pasos 1 y 2 · Parámetros con los que corrió el modelo · Sesión 3.1
 > **Aula virtual:** *Práctica 3. Paso 1: esquema conceptual de la cuenca (subcuencas, tramos y punto de salida) y
 > reconocimiento de HEC-HMS. Paso 2: configuración del proyecto de la cuenca con los parámetros del capítulo 2.*
 
-Estos dos pasos no tienen simulaciones que analizar. Sus productos (el esquema del modelo y las tablas de parámetros)
-salen del **cuaderno de insumos** (`P3_02_esquema_modelo.png` y las hojas *Subcuencas* y *Tramos* del libro) y van
-en el apartado 3.1 del capítulo.
+El **CN efectivo** no se lee: se **despeja** de lo que hizo HEC-HMS. Si una subcuenca recibió $P$ y escurrió $P_e$, hay
+un solo $S$ que cumple $P_e = (P-0{,}2S)^2/(P+0{,}8S)$, y $CN = 25\,400/(S+254)$. Debe coincidir con el que escribiste.
+Si no coincide, tu Ia no es 0,2·S o hay un porcentaje impermeable.
+""")
+code(r"""
+def cn_efectivo(P, Pe):
+    # Despeja CN de P y Pe con Ia = 0,2 S (bisección: Pe baja cuando S sube)
+    if not (0 < Pe < P): return np.nan
+    a, b = 1e-6, P / 0.2
+    for _ in range(80):
+        m = (a + b) / 2
+        if (P - 0.2 * m) ** 2 / (P + 0.8 * m) > Pe: a = m
+        else: b = m
+    return 25400 / ((a + b) / 2 + 254)
+
+def leer_basin(ruta):
+    # Archivo .basin: bloques 'Subbasin: nombre' … 'End:' con líneas 'Clave: valor'
+    out, act = {}, None
+    for ln in open(ruta, encoding="utf-8", errors="ignore"):
+        k, sep, v = ln.strip().partition(":")
+        if not sep: continue
+        k, v = k.strip(), v.strip()
+        if k in ("Basin", "Subbasin", "Reach", "Junction", "Sink", "Source", "Reservoir", "Diversion") and not ln.startswith(" "): act = out.setdefault((k, v), {})
+        elif k == "End": act = None
+        elif act is not None: act.setdefault(k, v)
+    return out
+BASIN = {}
+for f in buscar(".basin"):
+    b_ = leer_basin(f); BASIN[next((n for t, n in b_ if t == "Basin"), os.path.basename(f)[:-6])] = b_
+def num(d, *claves):
+    for k in claves:
+        for kk, v in d.items():
+            if kk.lower() == k.lower():
+                try: return float(v)
+                except ValueError: pass
+    return np.nan
+def parametros(c):
+    b_ = BASIN.get(c["basin"], {}); f_ = []
+    # El .basin guarda solo el último valor escrito: si otra corrida posterior del mismo grupo usa ese modelo, su retardo ya no se sabe
+    pisado = any(o is not c and o["basin"] == c["basin"] and o["ejecutada"] > c["ejecutada"] for o in EVENTOS) if c in EVENTOS else False
+    for n in c["subs"]:
+        e = c["elem"][n]; p_ = b_.get(("Subbasin", n), {}); cn = cn_efectivo(e.get("Precipitation Total", 0), e.get("Excess Total", 0))
+        f_.append((n, e["area"], 100 * e["area"] / A_KM2, cn, 0.2 * (25400 / cn - 254), num(p_, "Curve Number"), np.nan if pisado else num(p_, "Lag"), "sí" if e.get("Baseflow Volume", 0) > 0 else "no"))
+    return pd.DataFrame(f_, columns=["Subcuenca", "Área (km²)", "% de la cuenca", "CN efectivo", "Ia (mm)", "CN en .basin", "Lag (min)", "¿Flujo base?"])
+
+BASE = POR_PAPEL.get("T25") or next(iter(RES.values()))
+PAR = parametros(BASE); CN_MEDIO = float(np.average(PAR["CN efectivo"], weights=PAR["Área (km²)"]))
+print(f"Parámetros de {BASE['nombre']} (Basin Model {BASE['basin']}) · CN medio ponderado por área = {CN_MEDIO:.1f}")
+display(PAR.dropna(axis=1, how="all").round(2))
+TRA = [(n, d) for (t, n), d in BASIN.get(BASE["basin"], {}).items() if t == "Reach"]
+if TRA: display(pd.DataFrame([(n, num(d, "Muskingum K"), num(d, "Muskingum x"), num(d, "Muskingum Steps", "Number of Subreaches")) for n, d in TRA],
+                             columns=["Tramo", "Muskingum K (h)", "Muskingum X", "Subtramos"]))
+else: print("ℹ️  Sin el archivo .basin no se leen el retardo ni el Muskingum: cópialos de HEC-HMS para tu tabla del apartado 3.1.")
 """)
 
 md(r"""
@@ -202,44 +319,38 @@ md(r"""
 > **Aula virtual:** *Práctica 3. Paso 3: simulación de la tormenta de 25 años y contraste con el hidrograma triangular
 > del capítulo 2.*
 
-Tres hidrogramas para la **misma** cuenca y la **misma** tormenta de 25 años:
-
-| Hidrograma | Lluvia | Hidrograma unitario |
-|---|---|---|
-| Triangular a mano (Unidad II) | Un solo bloque de duración $d_e$ | Triángulo del SCS |
-| Tormenta de 24 h (Unidad II, cuaderno) | 24 bloques de 1 h | Triángulo del SCS, sumado por convolución |
-| **HEC-HMS agregado** | 24 bloques de 1 h, repartidos cada Δt | **Curvilíneo** del SCS (*PRF 484*) |
-
-Si HEC-HMS y la convolución de 24 h se parecen, tu modelo está bien armado: las diferencias vienen de la forma
-del hidrograma unitario y del intervalo de cálculo, no de un error al escribir los datos.
+El triangular se recalcula como en la Práctica 2, paso 4, con **la misma área, el mismo CN medio y la misma lluvia** que
+usó HEC-HMS: $d_e = 2\sqrt{t_c}$, $t_p = d_e/2 + 0{,}6\,t_c$, $Q_p = 0{,}208\,A\,P_e/t_p$ y $t_b = 2{,}67\,t_p$. Así, la
+diferencia sale del **método** y no de los datos: el triangular usa un solo bloque de lluvia; HEC-HMS, la tormenta de
+24 h completa y el hidrograma unitario curvilíneo.
 """)
-code(r'''
-cols = {10: "#5B9BB5", 25: "#1F6F8B", 100: "#12263A"}
-def horas_desde_inicio(s):
-    return (s.index - pd.Timestamp("2026-01-01")).total_seconds() / 3600
-if "P3_T25_agregado" in SIMS:
-    s = SIMS["P3_T25_agregado"]; qp, tpk, vol = resumen(s.Q); th = horas_desde_inicio(s)
-    ref = REF.set_index("T (años)").loc[25]
-    fig, ax = plt.subplots(figsize=(11, 5))
-    ax.plot(th, s.Q, lw=2.4, color="crimson", label=f"HEC-HMS agregado · Qp = {qp:.0f} m³/s")
-    ax.plot(HREF.index, HREF["Q24h_T25 (m³/s)"], lw=1.8, color="#1F6F8B", label=f"Tormenta de 24 h (U II) · Qp = {ref['Qp tormenta 24 h (m³/s)']:.0f} m³/s")
-    ax.plot(HREF.index, HREF["Qtri_T25 (m³/s)"], lw=1.5, ls="--", color="k", label=f"Triangular a mano (U II) · Qp = {ref['Qp triangular (m³/s)']:.0f} m³/s")
-    ax.set_xlabel("Horas desde el inicio de la tormenta"); ax.set_ylabel("Caudal (m³/s)"); ax.grid(alpha=0.3); ax.legend(frameon=False)
-    ax.set_xlim(0, max(th[s.Q > 0.01 * qp].max(), HREF.index.max()) + 2)
-    ax.set_title(f"Paso 3 · T = 25 años · {CUENCA}: HEC-HMS frente a los métodos de la Unidad II", fontweight="bold")
-    plt.tight_layout(); plt.savefig("salidas/P3r_01_hms_vs_unidad2.png", dpi=150); plt.show()
-    v24 = HREF["Q24h_T25 (m³/s)"].sum() * 3600 / (A_KM2 * 1e3)
-    P3 = pd.DataFrame([("Triangular a mano (U II)", ref["Qp triangular (m³/s)"], HREF["Qtri_T25 (m³/s)"].idxmax(), ref["Pe triangular (mm)"]),
-                       ("Tormenta de 24 h (U II)", ref["Qp tormenta 24 h (m³/s)"], ref["Hora del pico 24 h"], v24),
-                       ("HEC-HMS agregado", qp, (tpk - pd.Timestamp("2026-01-01")).total_seconds() / 3600, vol)],
-                      columns=["Hidrograma", "Qp (m³/s)", "Hora del pico (h)", "Volumen (mm)"])
-    P3["Qp / Qp HEC-HMS"] = P3["Qp (m³/s)"] / qp
-    display(P3.round(2))
-    print(f"HEC-HMS da {100 * (qp / ref['Qp tormenta 24 h (m³/s)'] - 1):+.0f} % de pico frente a la tormenta de 24 h y "
-          f"{100 * (qp / ref['Qp triangular (m³/s)'] - 1):+.0f} % frente a tu triangular a mano.")
+code(r"""
+def pe_scs(P, CN):
+    S = 25400 / CN - 254; return (P - 0.2 * S) ** 2 / (P + 0.8 * S) if P > 0.2 * S else 0.0
+def horas(c, t=None): return ((c["tpk"] if t is None else t) - c["ini"]) / pd.Timedelta(hours=1)
+P3 = None; H25 = POR_PAPEL.get("T25 agregado") or POR_PAPEL.get("T25")
+if H25 is None: print("·  Sin la corrida de 25 años: córrela en HEC-HMS (paso 3).")
+elif TC_H is None: print("✍️  Escribe TC_H (tiempo de concentración del capítulo 1) en el bloque 1 para calcular el triangular.")
 else:
-    P3 = None; print("·  Sin la hoja P3_T25_agregado: corre esa simulación (paso 3) y pégala.")
-''')
+    d_e = 2 * np.sqrt(TC_H); t_p = d_e / 2 + 0.6 * TC_H; t_b = 2.67 * t_p
+    P_de = H25["P"] * (d_e / 24) ** 0.25; Pe_de = pe_scs(P_de, CN_MEDIO); Q_tri = 0.208 * A_KM2 * Pe_de / t_p
+    print(f"Triangular a mano: de = {d_e:.2f} h · P(de) = {P_de:.1f} mm · Pe = {Pe_de:.1f} mm · tp = {t_p:.2f} h · Qp = {Q_tri:.0f} m³/s")
+    P3 = pd.DataFrame([("Triangular a mano (U II)", Q_tri, Pe_de, f"{t_p:.1f} h desde que empieza el exceso"),
+                       (f"HEC-HMS · {H25['nombre']}", H25["qp"], H25["vol"], f"{horas(H25):.1f} h desde el inicio de la simulación")],
+                      columns=["Hidrograma", "Qp (m³/s)", "Volumen (mm)", "Tiempo al pico"])
+    display(P3.round(1))
+    print(f"HEC-HMS da {100 * (H25['qp'] / Q_tri - 1):+.0f} % de pico frente a tu triangular.")
+    if H25["papel"] == "T25": print("ℹ️  Comparas con el modelo semidistribuido. Con una corrida del modelo agregado verías solo el efecto del método.")
+    if H25["Q"] is not None:
+        t0 = 12 - d_e / 2                                      # el bloque de lluvia, centrado en la hora 12 como en el cuaderno de insumos
+        h_ = horas(H25, H25["Q"].index)
+        fig, ax = plt.subplots(figsize=(11, 5))
+        ax.plot(h_, H25["Q"], lw=2.4, color="crimson", label=f"HEC-HMS ({H25['nombre']}) · Qp = {H25['qp']:.0f} m³/s")
+        ax.plot([t0, t0 + t_p, t0 + t_b], [0, Q_tri, 0], lw=1.6, ls="--", color="k", label=f"Triangular a mano (U II) · Qp = {Q_tri:.0f} m³/s")
+        ax.set_xlabel("Horas desde el inicio de la simulación"); ax.set_ylabel("Caudal en la salida (m³/s)"); ax.grid(alpha=0.3); ax.legend(frameon=False)
+        ax.set_title(f"Paso 3 · T = 25 años · {CUENCA}: HEC-HMS frente al triangular", fontweight="bold")
+        plt.tight_layout(); plt.savefig("salidas/P3r_01_hms_vs_unidad2.png", dpi=150); plt.show()
+""")
 
 md(r"""
 ---
@@ -247,54 +358,85 @@ md(r"""
 > **Aula virtual:** *Práctica 3. Paso 4: tránsito por el cauce principal en HEC-HMS y simulación de las tormentas de
 > 10 y 100 años.*
 
-- **Agregado frente a semidistribuido (T = 25):** al dividir la cuenca, cada subcuenca tiene su propio retardo y el
-  hidrograma de la parte alta llega a la salida **después** y **más aplanado** por el tramo.
-- **T = 10, 25 y 100 años:** cuánto crece el pico con la tormenta. El **caudal específico** (m³/s por km²) permite
-  comparar tu cuenca con las de tus compañeros.
-- **Tramo (opcional):** el tránsito de Muskingum **retrasa** y **atenúa** el pico. Atenuación = 1 − Qp salida / Qp entrada.
+- **Tabla de síntesis (Tabla 3.2 del capítulo).** $C = V/P$ dice qué fracción de la lluvia escurrió; $q = Q_p/A$ permite
+  comparar tu cuenca con otras. En la última fila, compara cuánto crece la lluvia y cuánto crece el pico.
+- **Quién aporta.** El pico de cada subcuenca y su caudal específico. Los picos **no se suman**: llegan a horas distintas.
+- **Tramo.** El tránsito de Muskingum **atenúa** (1 − Qp salida / Qp entrada) y **retrasa** el pico; el volumen no cambia.
 """)
-code(r'''
-P4 = []
-fig, ax = plt.subplots(figsize=(11, 5))
-for T in (10, 25, 100):
-    n = f"P4_T{T}"
-    if n in SIMS:
-        s = SIMS[n]; qp, tpk, vol = resumen(s.Q); th = horas_desde_inicio(s)
-        ax.plot(th, s.Q, lw=2, color=cols[T], label=f"Semidistribuido T = {T} · Qp = {qp:.0f} m³/s")
-        P4.append((f"Semidistribuido T={T}", T, qp, (tpk - pd.Timestamp("2026-01-01")).total_seconds() / 3600, vol, qp / A_KM2))
-if "P3_T25_agregado" in SIMS:
-    s = SIMS["P3_T25_agregado"]; qp, tpk, vol = resumen(s.Q)
-    ax.plot(horas_desde_inicio(s), s.Q, lw=1.4, ls="--", color="crimson", label=f"Agregado T = 25 · Qp = {qp:.0f} m³/s")
-    P4.append(("Agregado T=25", 25, qp, (tpk - pd.Timestamp("2026-01-01")).total_seconds() / 3600, vol, qp / A_KM2))
-if P4:
-    ax.set_xlabel("Horas desde el inicio de la tormenta"); ax.set_ylabel("Caudal en la salida (m³/s)"); ax.grid(alpha=0.3); ax.legend(frameon=False)
-    ax.set_title(f"Paso 4 · Hidrogramas de diseño en la salida · {CUENCA}", fontweight="bold")
-    plt.tight_layout(); plt.savefig("salidas/P3r_02_hidrogramas_diseno.png", dpi=150); plt.show()
-    P4 = pd.DataFrame(P4, columns=["Simulación", "T (años)", "Qp (m³/s)", "Hora del pico (h)", "Volumen (mm)", "Caudal específico (m³/s/km²)"])
-    display(P4.round(3))
-    if {"Semidistribuido T=25", "Agregado T=25"} <= set(P4.Simulación):
-        a_, s_ = P4.set_index("Simulación").loc["Agregado T=25"], P4.set_index("Simulación").loc["Semidistribuido T=25"]
-        print(f"Semidistribuido frente a agregado (T = 25): pico {100 * (s_['Qp (m³/s)'] / a_['Qp (m³/s)'] - 1):+.0f} %, "
-              f"llega {s_['Hora del pico (h)'] - a_['Hora del pico (h)']:+.1f} h, volumen {s_['Volumen (mm)'] - a_['Volumen (mm)']:+.1f} mm")
-else:
-    P4 = None; fig.clf(); plt.close(fig); print("·  Sin simulaciones del paso 4 todavía.")
-TRAMO = None
-if "P4_tramo_T25" in SIMS:
-    s = SIMS["P4_tramo_T25"]; th = horas_desde_inicio(s)
-    qi, qo = s.entrada.max(), s.salida.max(); ti, to = th[s.entrada.values.argmax()], th[s.salida.values.argmax()]
-    TRAMO = pd.Series({"Qp de entrada (m³/s)": qi, "Qp de salida (m³/s)": qo, "Atenuación (%)": 100 * (1 - qo / qi), "Retraso del pico (h)": to - ti})
-    fig, ax = plt.subplots(figsize=(10, 4.2))
-    ax.plot(th, s.entrada, lw=2, color="#5B9BB5", label=f"Entra al tramo · {qi:.0f} m³/s"); ax.plot(th, s.salida, lw=2, color="#12263A", label=f"Sale del tramo · {qo:.0f} m³/s")
-    ax.annotate("", (to, qo), (ti, qi), arrowprops=dict(arrowstyle="->", color="crimson", lw=1.5))
-    ax.set_xlabel("Horas"); ax.set_ylabel("Caudal (m³/s)"); ax.grid(alpha=0.3); ax.legend(frameon=False)
-    ax.set_title(f"Tránsito de Muskingum en el tramo · atenuación {TRAMO['Atenuación (%)']:.1f} % · retraso {TRAMO['Retraso del pico (h)']:.1f} h", fontweight="bold")
-    plt.tight_layout(); plt.savefig("salidas/P3r_03_transito_tramo.png", dpi=150); plt.show()
-    display(TRAMO.round(2).to_frame("Tramo"))
-''')
+code(r"""
+COL = {10: "#5B9BB5", 25: "#1F6F8B", 100: "#12263A"}
+DIS = {T: POR_PAPEL[f"T{T}"] for T in sorted(int(p[1:]) for p in POR_PAPEL if re.fullmatch(r"T\d+", p))}
+P4 = SUBT = TRAMO = None
+if DIS:
+    P4 = pd.DataFrame([(T, c["P"], c["qp"], horas(c), c["vol"], c["vol"] / c["P"], c["qp"] / A_KM2) for T, c in DIS.items()],
+                      columns=["T (años)", "P24 (mm)", "Qp (m³/s)", "Hora del pico (h)", "Volumen V (mm)", "C = V/P", "q (m³/s/km²)"])
+    print("Tabla 3.2 · Síntesis de las tormentas de diseño en la salida"); display(P4.round(3))
+    if len(DIS) > 1:
+        T1, T2 = min(DIS), max(DIS); a_, b_ = P4.iloc[0], P4.iloc[-1]
+        RAZON = {k: b_[k] / a_[k] for k in ("P24 (mm)", "Qp (m³/s)", "Volumen V (mm)")}
+        print(f"Razón T{T2}/T{T1}: lluvia ×{RAZON['P24 (mm)']:.2f} · volumen ×{RAZON['Volumen V (mm)']:.2f} · pico ×{RAZON['Qp (m³/s)']:.2f}")
+    f_ = []
+    for T, c in DIS.items():
+        for n in c["subs"]:
+            e = c["elem"][n]
+            f_.append((T, n, e["area"], e["Outflow Maximum"], horas(c, e["Outflow Maximum Time"]), e["Outflow Depth"], e["Outflow Depth"] / e["Precipitation Total"],
+                       e["Outflow Maximum"] / e["area"], 100 * e["Outflow Volume"] / c["elem"][c["salida"]]["Outflow Volume"]))
+    SUBT = pd.DataFrame(f_, columns=["T (años)", "Subcuenca", "Área (km²)", "Qp (m³/s)", "Hora del pico (h)", "Volumen (mm)", "C", "q (m³/s/km²)", "% del volumen total"])
+    print("\nAporte de cada subcuenca"); display(SUBT.round(2))
+    f_ = [(T, n, e["Inflow Maximum"], e["Outflow Maximum"], 100 * (1 - e["Outflow Maximum"] / e["Inflow Maximum"]),
+           (e["Outflow Maximum Time"] - e["Inflow Maximum Time"]) / pd.Timedelta(hours=1), 100 * (e["Outflow Volume"] / e["Inflow Volume"] - 1))
+          for T, c in DIS.items() for n, e in c["elem"].items() if e["tipo"] == "Reach"]
+    if f_:
+        TRAMO = pd.DataFrame(f_, columns=["T (años)", "Tramo", "Qp entrada (m³/s)", "Qp salida (m³/s)", "Atenuación (%)", "Retraso (h)", "Cambio de volumen (%)"])
+        print(f"\nTránsito en el tramo (el retraso se lee en pasos de {BASE['dt']:g} h, el intervalo de cálculo)"); display(TRAMO.round(2))
+
+    con_serie = {T: c for T, c in DIS.items() if c["Q"] is not None}
+    fig, ax = plt.subplots(1, 2, figsize=(14, 5), gridspec_kw={"width_ratios": [1.7, 1]})
+    if con_serie:
+        for T, c in con_serie.items(): ax[0].plot(horas(c, c["Q"].index), c["Q"], lw=2.2, color=COL.get(T), label=f"T = {T} años · Qp = {c['qp']:.0f} m³/s")
+        agr = POR_PAPEL.get("T25 agregado")
+        if agr and agr["Q"] is not None: ax[0].plot(horas(agr, agr["Q"].index), agr["Q"], lw=1.4, ls="--", color="crimson", label=f"Agregado T = 25 · Qp = {agr['qp']:.0f} m³/s")
+        ax[0].set_xlabel("Horas desde el inicio de la simulación"); ax[0].set_ylabel("Caudal en la salida (m³/s)"); ax[0].legend(frameon=False); ax[0].set_title("Hidrogramas en la salida")
+    else:                                                       # sin .dss: picos, no hidrogramas
+        y_ = np.arange(len(DIS)); v = [c["qp"] for c in DIS.values()]
+        ax[0].barh(y_, v, color=[COL.get(T, "#777") for T in DIS]); ax[0].set_yticks(y_, [f"T = {T} años" for T in DIS]); ax[0].set_xlim(0, max(v) * 1.25)
+        for y, c in zip(y_, DIS.values()): ax[0].text(c["qp"], y, f"  {c['qp']:.0f} m³/s", va="center")
+        ax[0].set_xlabel("Caudal pico en la salida (m³/s)"); ax[0].set_title("Caudal pico (sin .dss no hay hidrogramas)")
+    ax[1].plot(P4["P24 (mm)"], P4["P24 (mm)"], ls=":", color="gray", label="Si toda la lluvia escurriera")
+    ax[1].plot(P4["P24 (mm)"], P4["Volumen V (mm)"], "o-", color="#1F6F8B", lw=2, label="Volumen simulado")
+    for _, r in P4.iterrows(): ax[1].annotate(f"T{int(r['T (años)'])} · C = {r['C = V/P']:.2f}", (r["P24 (mm)"], r["Volumen V (mm)"]), xytext=(0, -16), textcoords="offset points", fontsize=9, ha="center")
+    ax[1].set_ylim(0, P4["P24 (mm)"].max() * 1.05); ax[1].margins(x=0.15); ax[1].set_xlabel("Lluvia de 24 h (mm)"); ax[1].set_ylabel("Escorrentía (mm)"); ax[1].legend(frameon=False, fontsize=9); ax[1].set_title("Lluvia y escorrentía")
+    for a in ax: a.grid(alpha=0.3)
+    fig.suptitle(f"Paso 4 · Tormentas de diseño · {CUENCA}", fontweight="bold"); plt.tight_layout(); plt.savefig("salidas/P3r_02_hidrogramas_diseno.png", dpi=150); plt.show()
+
+    # Lluvia, pérdidas y caudal de la subcuenca que más aporta, y tránsito en el tramo (solo con .dss)
+    c = DIS.get(25) or list(DIS.values())[-1]; n = max(c["subs"], key=lambda n: c["elem"][n]["Outflow Maximum"])
+    per, exc, q_ = serie(c, n, "Precip Loss"), serie(c, n, "Precip Excess"), serie(c, n)
+    if per is not None and exc is not None and q_ is not None:
+        fig, (a1, a2) = plt.subplots(2, 1, figsize=(11, 6), sharex=True, gridspec_kw={"height_ratios": [1, 1.6]})
+        # la barra va al centro del intervalo que termina en su hora
+        x_ = horas(c, per.index) - c["dt"] / 2; e_ = exc.reindex(per.index).fillna(0)
+        a1.bar(x_, per, width=0.9 * c["dt"], color="#C9A58B", label="Pérdidas (se infiltra o se retiene)"); a1.bar(x_, e_, bottom=per, width=0.9 * c["dt"], color="#1F6F8B", label="Exceso (escurre)")
+        a1.invert_yaxis(); a1.set_ylabel(f"Lluvia (mm en {c['dt']:g} h)"); a1.legend(frameon=False, fontsize=9)
+        a2.plot(horas(c, q_.index), q_, color="#12263A", lw=2.2); a2.set_ylabel("Caudal (m³/s)"); a2.set_xlabel("Horas desde el inicio de la simulación")
+        for a in (a1, a2): a.grid(alpha=0.3)
+        fig.suptitle(f"{c['nombre']} · {n}: lluvia, pérdidas y caudal", fontweight="bold"); plt.tight_layout(); plt.savefig("salidas/P3r_03_lluvia_perdidas.png", dpi=150); plt.show()
+    r_ = next((n for n, e in c["elem"].items() if e["tipo"] == "Reach"), None)
+    qi, qo = (serie(c, r_, "Inflow"), serie(c, r_)) if r_ else (None, None)
+    if qi is None and r_:                                        # si el tramo no guarda su entrada, es la salida de la unión de arriba
+        u = [n for n, e in c["elem"].items() if e["tipo"] == "Junction" and abs(e["Outflow Maximum"] - c["elem"][r_]["Inflow Maximum"]) < 1e-3]
+        qi = serie(c, u[0]) if u else None
+    if qi is not None and qo is not None:
+        fig, ax = plt.subplots(figsize=(10, 4.2))
+        ax.plot(horas(c, qi.index), qi, lw=2, color="#5B9BB5", label=f"Entra al tramo · {qi.max():.0f} m³/s"); ax.plot(horas(c, qo.index), qo, lw=2, color="#12263A", label=f"Sale del tramo · {qo.max():.0f} m³/s")
+        ax.set_xlabel("Horas desde el inicio de la simulación"); ax.set_ylabel("Caudal (m³/s)"); ax.grid(alpha=0.3); ax.legend(frameon=False); ax.set_title(f"Tránsito de Muskingum en {r_} · {c['nombre']}", fontweight="bold")
+        plt.tight_layout(); plt.savefig("salidas/P3r_04_transito_tramo.png", dpi=150); plt.show()
+else: print("·  Sin corridas de diseño (T10, T25, T100) todavía.")
+""")
 
 md(r"""
 ---
-## Paso 5 · Calibración ajustando el número de curva y el tiempo de retardo · Sesión 3.3
+## Paso 5 · 5A · Calibración: desempeño del modelo frente al evento, ajustando el número de curva y el tiempo de retardo · Sesión 3.3
 > **Aula virtual:** *Práctica 3. Paso 5: calibración del modelo con un evento observado o provisto, ajustando el número
 > de curva y el tiempo de retardo.*
 
@@ -308,100 +450,268 @@ compara día con día. Indicadores (Moriasi et al., 2007):
 | Sesgo | $PBIAS = 100\,\dfrac{\sum (Q_{obs} - Q_{sim})}{\sum Q_{obs}}$ | 0 % | ±25 % |
 | Error en el pico | $100\,(Q_{p,sim} - Q_{p,obs})/Q_{p,obs}$ | 0 % | ±20 % |
 
-**Con datos diarios, «satisfactorio» no siempre es posible.** La hoja *Datos* trae el **NSE alcanzable** de tu evento
-(la prueba rápida del cuaderno de insumos). Tu meta es acercarte a ese valor con una calibración ordenada y registrada.
+**Con datos diarios, «satisfactorio» no siempre es posible.** El cuaderno de insumos imprime el **NSE alcanzable** de tu
+evento (la prueba rápida). Tu meta es acercarte a ese valor con una calibración ordenada y registrada.
+
+**De dónde sale el caudal observado.** Si en HEC-HMS asignaste `Q_observado` a la salida, se usa esa serie. Si no, el
+cuaderno descarga el caudal diario de GEOGloWS corregido (el de la Práctica 1, paso 3) para los días de tu evento: es un
+**evento provisto**, no medido en tu río, y así debes declararlo.
+
+**Humedad antecedente.** Con la lluvia de los 5 días anteriores se clasifica el suelo (AMC I seco, II normal, III húmedo).
+Compara el CN que usaste con el que le tocaría: si tu mejor CN es otro, eso es parte de tu discusión.
 
 **PBIAS positivo = el modelo subestima.** Calibra **un parámetro a la vez**, ajustando el **número de curva** y el
 **tiempo de retardo**: el CN mueve sobre todo el volumen y el pico; el retardo mueve el momento del pico y su forma.
 """)
-code(r'''
-QOBS = EV.set_index("fecha")["Q observado (m³/s)"]; POBS = EV.set_index("fecha")["P (mm)"]
+code(r"""
+import geopandas as gpd
+from shapely.geometry import MultiPoint
+from shapely.ops import voronoi_diagram
+DATOS = "https://raw.githubusercontent.com/crispaliz/datos-manabi/main"
+UNIR = lambda g: g.union_all() if hasattr(g, "union_all") else g.unary_union
+# 1) Lluvia media diaria (Thiessen, estaciones a 20 km, como en la Práctica 2)
+gp = [f for f in buscar(".gpkg") if os.path.basename(f).startswith("cuenca_")]
+CU = UNIR((gpd.read_file(gp[-1], layer="cuenca") if gp else gpd.read_file(f"{DATOS}/cuencas_oficiales.geojson").query("cuenca == @CUENCA")).to_crs(32717).geometry)
+EST = pd.read_csv(f"{DATOS}/precipitacion/estaciones_lluvia_diaria.csv")
+LL = pd.read_csv(f"{DATOS}/precipitacion/lluvia_diaria_1964_2018.csv", parse_dates=["fecha"], index_col="fecha")
+gest = gpd.GeoDataFrame(EST, geometry=gpd.points_from_xy(EST.x_utm, EST.y_utm), crs=32717); usa = gest[gest.distance(CU) <= 20000]
+W = {}
+for celda in voronoi_diagram(MultiPoint(list(usa.geometry)), envelope=CU.buffer(40000)).geoms:
+    k = usa.geometry.apply(celda.contains).values.nonzero()[0]; a = celda.intersection(CU).area
+    if len(k) and a > 0: W[usa.iloc[k[0]].codigo] = a
+W = pd.Series(W); W = W / W.sum(); COB = LL[W.index].notna().mul(W).sum(axis=1)
+P_DIA = (LL[W.index] * W).sum(axis=1) / COB.where(COB > 0)
+print(f"Lluvia diaria: {len(W)} estaciones, sobre {'tu cuenca (.gpkg)' if gp else 'la cuenca oficial (no subiste tu .gpkg)'}")
+# 2) Caudal diario de GEOGloWS corregido, llevado a tu salida por área (como en la Práctica 1, paso 3)
+DQ = f"{DATOS}/caudales"; SAL = pd.read_csv(f"{DQ}/salidas_cuencas.csv").set_index("cuenca"); ESTQ = pd.read_csv(f"{DQ}/estaciones_hidrologicas.csv").set_index("estacion_id")
+GEO = pd.read_csv(f"{DQ}/geoglows_simulado_1980_2023.csv", parse_dates=["fecha"], index_col="fecha"); COR = pd.read_csv(f"{DQ}/geoglows_corregido_estaciones_1980_2023.csv", parse_dates=["fecha"], index_col="fecha")
+EQ = ESTACION_Q or {"Carrizal": "H229", "Chone": "H229", "Portoviejo": "H1081", "Jipijapa": "H272", "Ayampe": "H267", "Jama": None}[CUENCA]
+s_sal = GEO[str(int(SAL.loc[CUENCA, "comid_salida"]))]
+if EQ and EQ in COR:
+    s_est = GEO[str(int(ESTQ.loc[EQ, "comid_geoglows"]))]; razon = s_sal.groupby(s_sal.index.month).mean() / s_est.groupby(s_est.index.month).mean()
+    Q_DIA = COR[EQ] * COR.index.month.map(razon).values; ORIGEN_QD = f"evento provisto: GEOGloWS corregido en {EQ} ({ESTQ.loc[EQ, 'calidad_correccion']}), llevado a la salida"
+else: Q_DIA = s_sal.copy(); ORIGEN_QD = "evento provisto: GEOGloWS SIN corregir (úsalo con cautela y decláralo)"
+Q_DIA = Q_DIA * A_KM2 / SAL.loc[CUENCA, "area_oficial_km2"]; ORIGEN_EV = ORIGEN_QD
+
 def diario(q):
-    """Media diaria de un hidrograma de HEC-HMS; los valores a las 24:00 cuentan para el día que termina."""
-    q = q.copy(); q.index = q.index - pd.Timedelta(seconds=1)
+    # Media diaria; el valor de las 24:00 cuenta para el día que termina
+    q = q.copy(); q.index = q.index - pd.Timedelta(seconds=1); q = q[q.index >= q.index[0].normalize() + pd.Timedelta(days=1)] if q.index[0].hour == 23 else q
     return q.groupby(q.index.normalize()).mean()
-def indicadores(sim_d):
-    d = pd.concat([QOBS.rename("obs"), sim_d.rename("sim")], axis=1).dropna()
-    o, s = d.obs, d.sim
-    nse = 1 - ((o - s) ** 2).sum() / ((o - o.mean()) ** 2).sum()
-    return pd.Series({"NSE": nse, "RMSE (m³/s)": np.sqrt(((o - s) ** 2).mean()), "PBIAS (%)": 100 * (o - s).sum() / o.sum(),
-                      "Error en el pico (%)": 100 * (s.max() / o.max() - 1), "Días comparados": len(d)})
 def calificar(nse, pb):
     if nse > 0.75 and abs(pb) < 10: return "muy bueno"
     if nse > 0.65 and abs(pb) < 15: return "bueno"
     if nse > 0.50 and abs(pb) < 25: return "satisfactorio"
     return "insatisfactorio"
-P5 = {n: SIMS[n] for n in REG["Simulación (hoja)"] if n.startswith("P5_") and n in SIMS}
-CAL = None
-if P5:
-    CAL = pd.DataFrame({n: indicadores(diario(s.Q)) for n, s in P5.items()}).T
-    CAL["Calificación"] = [calificar(a, b) for a, b in zip(CAL.NSE, CAL["PBIAS (%)"])]
-    CAL["Qué cambiaste"] = REG.set_index("Simulación (hoja)").reindex(CAL.index)["Qué cambiaste / descripción"].fillna("")
-    marcada = REG[REG["¿Calibración final? (sí)"].astype(str).str.strip().str.lower().isin(["sí", "si", "x", "yes"])]["Simulación (hoja)"]
-    FINAL = SIM_FINAL or (marcada.iloc[0] if len(marcada) and marcada.iloc[0] in CAL.index else CAL.NSE.idxmax())
-    print(f"Calibración final: {FINAL}" + ("" if SIM_FINAL or len(marcada) else " (la de mejor NSE: márcala en el Registro)"))
-    display(CAL.round({"NSE": 3, "RMSE (m³/s)": 2, "PBIAS (%)": 1, "Error en el pico (%)": 1}))
-    fig, (axp, ax) = plt.subplots(2, 1, figsize=(11, 6.5), sharex=True, gridspec_kw={"height_ratios": [1, 2.6]})
-    axp.bar(POBS.index + pd.Timedelta(hours=12), POBS, width=0.8, color="#5B9BB5"); axp.invert_yaxis(); axp.set_ylabel("Lluvia (mm/día)")
-    ax.plot(QOBS.index + pd.Timedelta(hours=12), QOBS, "o", color="k", ms=6, label="Observado (media diaria)", zorder=5)
-    for n, s in P5.items():
-        final = n == FINAL
-        ax.plot(s.index, s.Q, lw=2.4 if final else 0.9, alpha=1 if final else 0.6, color="crimson" if final else None,
-                label=f"{n} · NSE {CAL.loc[n, 'NSE']:.2f}" + (" (final)" if final else ""))
-    ax.set_ylabel("Caudal (m³/s)"); ax.grid(alpha=0.3); ax.legend(frameon=False, fontsize=8)
-    fig.suptitle(f"Paso 5 · Calibración con el evento del {DATOS['Evento de calibración: pico']} · {CUENCA}", fontweight="bold")
-    plt.tight_layout(); plt.savefig("salidas/P3r_04_calibracion.png", dpi=150); plt.show()
-    f_ = CAL.loc[FINAL]
-    print(f"{FINAL}: NSE = {f_.NSE:.2f}, RMSE = {f_['RMSE (m³/s)']:.1f} m³/s, PBIAS = {f_['PBIAS (%)']:+.1f} %, error en el pico = "
-          f"{f_['Error en el pico (%)']:+.1f} % → {f_.Calificación}.")
-    print("Origen del caudal observado:", DATOS["Evento: origen del caudal"])
-    NSE_REF = numero(DATOS.get("NSE alcanzable del evento (prueba rápida)", np.nan))
-    if not pd.isna(NSE_REF):
-        print(f"Referencia: en este evento, la prueba rápida del cuaderno de insumos alcanzó NSE = {NSE_REF:.2f} cambiando solo el CN y el retardo."
-              + (" Tu calibración llegó a esa referencia o la superó." if f_.NSE >= NSE_REF - 0.05 else " Todavía puedes acercarte: sigue probando un cambio a la vez."))
-    if len(P5) < 3: print("⚠️  Tienes menos de 3 corridas del evento: una calibración necesita varias pruebas registradas.")
+QOBS = POBS = CAL = FINAL = P5D = None
+if EVENTOS:
+    e0 = EVENTOS[0]; dias = pd.date_range(e0["ini"].normalize(), (e0["fin"] - pd.Timedelta(seconds=1)).normalize())
+    obs_hms = next((s for s in (serie(c, c["salida"], k) for c in EVENTOS for k in c["elem"][c["salida"]]["series"] if re.search("observed", k, re.I) and re.search("flow", k, re.I)) if s is not None), None)
+    if obs_hms is not None: QOBS = diario(obs_hms).reindex(dias); ORIGEN_EV = "Q_observado de tu proyecto de HEC-HMS"
+    else: QOBS = Q_DIA.reindex(dias)
+    POBS = P_DIA.reindex(dias); P5D = float(P_DIA.reindex(pd.date_range(dias[0] - pd.Timedelta(days=5), periods=5)).sum())
+    AMC = "I (seca)" if P5D < 36 else ("III (húmeda)" if P5D > 53 else "II (normal)")
+    cn_amc = 4.2 * CN_MEDIO / (10 - 0.058 * CN_MEDIO) if AMC[:2] == "I " else (23 * CN_MEDIO / (10 + 0.13 * CN_MEDIO) if AMC[:3] == "III" else CN_MEDIO)
+    print(f"Evento {dias[0]:%d/%m/%Y} a {dias[-1]:%d/%m/%Y} · caudal: {ORIGEN_EV}")
+    print(f"Lluvia de los 5 días previos: {P5D:.0f} mm → AMC {AMC}: al CN medio de diseño ({CN_MEDIO:.1f}) le tocaría {cn_amc:.1f}")
+    if QOBS.notna().sum() < 5: print("⚠️  No hay caudal observado para esas fechas: asigna Q_observado en HEC-HMS o revisa la ventana del evento.")
+    if abs(e0["P"] / POBS.sum() - 1) > 0.05: print(f"⚠️  HEC-HMS recibió {e0['P']:.1f} mm y la lluvia de esos días suma {POBS.sum():.1f} mm: revisa el pluviómetro del evento.")
+    vobs = QOBS.sum() * 86.4 / A_KM2; f_ = []
+    for c in EVENTOS:
+        par = parametros(c); s = diario(c["Q"]) if c["Q"] is not None else None
+        d_pico = (c["tpk"] - pd.Timedelta(seconds=1)).normalize(); r = {"Corrida": c["nombre"], "Δt (h)": c["dt"], "CN medio": np.average(par["CN efectivo"], weights=par["Área (km²)"]),
+             "Lag medio (min)": np.average(par["Lag (min)"], weights=par["Área (km²)"]), "Qp simulado (m³/s)": c["qp"], "V simulado (mm)": c["vol"],
+             "Error en el volumen (%)": 100 * (c["vol"] / vobs - 1), "Desfase del pico (días)": (d_pico - QOBS.idxmax()).days}
+        if s is not None:
+            d = pd.concat([QOBS.rename("o"), s.rename("s")], axis=1).dropna(); o, m = d.o, d.s
+            r.update({"Qp simulado (m³/s)": m.max(), "NSE": 1 - ((o - m) ** 2).sum() / ((o - o.mean()) ** 2).sum(), "RMSE (m³/s)": np.sqrt(((o - m) ** 2).mean()), "PBIAS (%)": 100 * (o - m).sum() / o.sum()})
+            r["Desempeño"] = calificar(r["NSE"], r["PBIAS (%)"])
+        r["Error en el pico (%)"] = 100 * (r["Qp simulado (m³/s)"] / QOBS.max() - 1); f_.append(r)
+        if c["dt"] >= 6: print(f"⚠️  {c['nombre']} se corrió con Δt = {c['dt']:g} h. El hidrograma unitario del SCS necesita Δt ≤ 0,29·Lag: "
+                               "repite la corrida con 15 minutos o 1 hora en Control Specifications (la lluvia puede seguir siendo diaria).")
+    CAL = pd.DataFrame(f_).set_index("Corrida")
+    print(f"\nObservado: pico diario {QOBS.max():.1f} m³/s el {QOBS.idxmax():%d/%m/%Y} · volumen {vobs:.1f} mm"); display(CAL.dropna(axis=1, how="all").round(2))
+    con = [c for c in EVENTOS if c["Q"] is not None]
+    if not con: print("ℹ️  Sin el .dss del evento no hay NSE, RMSE ni PBIAS. El pico simulado es el instantáneo del resumen; el observado es una media diaria.")
+    FINAL = SIM_FINAL if SIM_FINAL in CAL.index else (CAL.NSE.idxmax() if "NSE" in CAL else CAL.index[-1])
+    if SIM_FINAL and FINAL != SIM_FINAL: print(f"⚠️  No encuentro la corrida SIM_FINAL = {SIM_FINAL}.")
+    print("Corrida final:", FINAL, "(la de mejor NSE; si otra equilibra mejor el NSE y el PBIAS, escríbela en SIM_FINAL)" if len(EVENTOS) > 1 and not SIM_FINAL else "")
+    if len({c["basin"] for c in EVENTOS}) < len(EVENTOS):
+        print("⚠️  Varias corridas del evento usan el mismo Basin Model: HEC-HMS solo guarda sus últimos valores y el retardo de las anteriores se pierde. Haz una copia del Basin Model para cada calibración.")
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(11, 6.5), sharex=True, gridspec_kw={"height_ratios": [1, 2.6]})
+    medio = pd.Timedelta(hours=12)
+    a1.bar(POBS.index + medio, POBS, width=0.8, color="#5B9BB5"); a1.invert_yaxis(); a1.set_ylabel("Lluvia (mm/día)")
+    a2.plot(QOBS.index + medio, QOBS, "o-", color="k", lw=1, ms=6, label="Observado o provisto (media diaria)", zorder=5)
+    for c in con:
+        s = diario(c["Q"]); final = c["nombre"] == FINAL
+        a2.plot(s.index + medio, s, lw=2.4 if final else 1, alpha=1 if final else 0.6, color="crimson" if final else None, label=f"{c['nombre']} (media diaria) · NSE {CAL.loc[c['nombre'], 'NSE']:.2f}")
+    if not con:
+        for c in EVENTOS: a2.plot((c["tpk"] - pd.Timedelta(seconds=1)).normalize() + medio, c["qp"], "D", ms=9, label=f"Pico de {c['nombre']}: {c['qp']:.0f} m³/s")
+    a2.set_ylabel("Caudal (m³/s)"); a2.legend(frameon=False, fontsize=9)
+    a2.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter("%d/%m"))
+    for a in (a1, a2): a.grid(alpha=0.3)
+    fig.suptitle(f"Paso 5 · Evento de {dias[0]:%m/%Y} · {CUENCA}", fontweight="bold"); plt.tight_layout(); plt.savefig("salidas/P3r_05_calibracion.png", dpi=150); plt.show()
+else: print("·  Sin corridas del evento todavía (paso 5).")
+""")
+
+md(r"""
+### 5B · Con qué valores corro las calibraciones
+Se cambia **una cosa a la vez**: primero el número de curva, que manda en el **volumen**; después el retardo, que manda en
+la **hora y la forma** del pico.
+
+- **`P5_calib_1` (número de curva).** El cuaderno busca el factor que, aplicado a los CN de todas las subcuencas, hace que
+  el volumen simulado sea el observado. Es la misma ecuación del SCS de la Unidad II, resuelta al revés. El factor se limita a
+  ±30 %. Si pasa de ±15 %, el problema no es solo el CN (humedad antecedente, lluvia, caudal provisto) y eso se discute.
+- **`P5_calib_2` (retardo).** Con el CN de `P5_calib_1`, el retardo cambia 20 %: **menor** si tu pico llega tarde o es
+  bajo; **mayor** si llega temprano o es alto.
+
+Son **puntos de partida**, no la respuesta. Si puedes mejorar, corre `P5_calib_3`, `P5_calib_4`… y defiende por qué paraste.
+
+**En HEC-HMS, para cada calibración:**
+1. En el explorador, clic derecho sobre el Basin Model del evento → **Create Copy**. Nómbralo `Evento_Calib_1`. Una **copia por
+   corrida**: si editas el mismo modelo, HEC-HMS borra los valores anteriores.
+2. En cada subcuenca de la copia escribe **Curve Number**, **Initial Abstraction** y **Lag Time** de la tabla.
+3. En el Meteorologic Model del evento, pestaña *Basins*: **Include Subbasins: Yes** para la copia. Revisa que cada
+   subcuenca tenga su pluviómetro.
+4. **Compute → Create Compute → Simulation Run**: `P5_calib_1`, con la copia, el mismo Meteorologic Model y el mismo Control. Córrela.
+5. Repite con `Evento_Calib_2` y `P5_calib_2`. Guarda, cierra HEC-HMS, comprime la carpeta y vuelve al bloque 2.
+""")
+code(r"""
+PROP = None
+ia = lambda cn: 0.2 * (25400 / cn - 254)
+def valores(cns, lags, factor_cn, factor_lag):
+    cn = np.minimum(np.asarray(cns, float) * factor_cn, 98); return cn.round(1), ia(cn.round(1)).round(1), np.round(np.asarray(lags, float) * factor_lag)
+if INICIAL is None: print("·  Primero corre el evento inicial (parte 1).")
 else:
-    print("·  Sin simulaciones del paso 5 todavía (hojas P5_…).")
-''')
+    pi_ = parametros(INICIAL); ar = pi_["Área (km²)"].values; cn0 = pi_["CN efectivo"].values
+    LAG0 = pi_["Lag (min)"].fillna(parametros(BASE).set_index("Subcuenca")["Lag (min)"].reindex(pi_.Subcuenca).reset_index(drop=True)).values      # si se perdió, el de diseño
+    pt = np.array([INICIAL["elem"][n]["Precipitation Total"] for n in pi_.Subcuenca])
+    exceso = lambda f: float(np.average([pe_scs(p, min(c * f, 98)) for p, c in zip(pt, cn0)], weights=ar))
+    meta = exceso(1) - (INICIAL["vol"] - vobs)                    # el exceso debe cambiar lo que le sobra o le falta al volumen
+    a_, b_ = 0.70, 1.30
+    for _ in range(60):
+        m_ = (a_ + b_) / 2
+        if exceso(m_) < meta: a_ = m_
+        else: b_ = m_
+    F_CN = (a_ + b_) / 2
+    c1 = CALIBS[0] if CALIBS else None; ref = CAL.loc[(c1 or INICIAL)["nombre"]]
+    pico_rel = (ref["Qp simulado (m³/s)"] * (1 if c1 else exceso(F_CN) / exceso(1))) / QOBS.max()       # pico que queda después de cambiar el CN
+    desf = ref["Desfase del pico (días)"]; F_LAG = 0.8 if desf > 0 or (desf == 0 and pico_rel < 1) else 1.2
+    motivo = "tu pico llega tarde" if desf > 0 else ("tu pico llega temprano" if desf < 0 else ("el pico quedaría bajo" if pico_rel < 1 else "el pico quedaría alto"))
+    print(f"Volumen observado {vobs:.1f} mm · simulado en {INICIAL['nombre']} {INICIAL['vol']:.1f} mm ({100 * (INICIAL['vol'] / vobs - 1):+.0f} %)")
+    print(f"P5_calib_1: CN × {F_CN:.3f} ({100 * (F_CN - 1):+.1f} %), retardo sin cambio.")
+    if abs(F_CN - 1) > 0.15: print(f"⚠️  Es un cambio grande. Suele indicar que la humedad antecedente supuesta (AMC {AMC}) no representa ese día, o que la lluvia o el caudal provisto tienen error. Discútelo en tu capítulo." + (" Además llegó al límite de ±30 %: el volumen no se cierra solo con el CN." if F_CN < 0.701 or F_CN > 1.299 else ""))
+    print(f"P5_calib_2: el CN de P5_calib_1 y retardo × {F_LAG} ({motivo}).")
+    if abs(F_CN - 1) < 0.01: print("ℹ️  El volumen ya cierra: el CN casi no cambia. Usa P5_calib_1 para retardo × 0,8 y P5_calib_2 para retardo × 1,2, y compara.")
+    if INICIAL["dt"] >= 6: print(f"⚠️  Antes, cambia Time Interval a 15 minutos en el Control del evento y repite {INICIAL['nombre']}: con Δt = {INICIAL['dt']:g} h el pico y su hora no son confiables, y el sentido del cambio del retardo puede ser otro.")
+    v1 = valores(cn0, LAG0, F_CN, 1); v2 = valores(cn0, LAG0, F_CN, F_LAG)
+    if c1:                                                      # ya corriste la primera: la segunda parte de lo que usaste
+        p1 = parametros(c1); v2 = valores(p1["CN efectivo"], p1["Lag (min)"].fillna(pd.Series(LAG0)), 1, F_LAG)
+    PROP = pd.DataFrame({"Subcuenca": pi_.Subcuenca, "CN inicial": cn0.round(1), "Lag inicial (min)": np.round(LAG0), "calib_1 · CN": v1[0], "calib_1 · Ia (mm)": v1[1], "calib_1 · Lag (min)": v1[2],
+                         "calib_2 · CN": v2[0], "calib_2 · Ia (mm)": v2[1], "calib_2 · Lag (min)": v2[2]})
+    display(PROP)
+    print(f"Llevas {len(CALIBS)} calibración(es)." + (" Necesitas al menos dos." if len(CALIBS) < 2 else " Tienes el mínimo; sigue solo si puedes explicar qué mejorarías."))
+""")
+
+md(r"""
+### 5C · Tormentas de diseño con el modelo calibrado
+La calibración sirve si cambia algo: aquí se vuelve a correr el **diseño** con lo que aprendiste del evento.
+
+- **Retardo:** se aplica el mismo factor que usaste entre el evento inicial y tu calibración final.
+- **Número de curva:** el diseño usa el suelo en condición normal (AMC II) y tu evento pudo ocurrir con el suelo más seco o más
+  húmedo. Por eso solo se corrige lo que la humedad **no** explica. Si tu CN calibrado queda **entre** el CN de diseño y el CN
+  con que empezó el evento, la humedad basta para explicarlo y el CN de diseño **no cambia**. Si queda **fuera** de ese
+  rango, el CN de diseño se corrige en la proporción en que se sale.
+
+*Ejemplo:* diseño 71, evento inicial 85 (suelo húmedo), calibrado 66. Como 66 es menor que 71, el factor es 66/71 = 0,93. Si
+el calibrado fuera 78, quedaría entre 71 y 85 y el factor sería 1.
+
+**En HEC-HMS:** copia el Basin Model de diseño como `Semidistribuido_Calibrado` y escribe los valores de la tabla. En los
+Meteorologic Models de 10, 25 y 100 años pon **Include Subbasins: Yes** para la copia. Corre `P5_T25_calibrado` (la
+mínima), `P5_T10_calibrado` y `P5_T100_calibrado` con `Control_Diseno`. Vuelve a subir el proyecto.
+
+> **Límite que debes escribir en tu capítulo.** El evento suele ser mucho menor que la tormenta de 100 años y tiene datos
+> diarios: aplicar su calibración al diseño es una **extrapolación**. Por eso se presentan los dos resultados, antes y después.
+""")
+code(r"""
+DISCAL = PCAL = None
+if INICIAL is None or not CALIBS: print("·  Primero corre tus calibraciones (5B): de ellas salen los parámetros de diseño calibrados.")
+elif FINAL == INICIAL["nombre"]: print(f"ℹ️  Tu mejor corrida sigue siendo {FINAL}: ninguna calibración la mejoró en NSE. Prueba otra, o elige en SIM_FINAL la que equilibre mejor el volumen.")
+else:
+    pf_ = parametros(RES[FINAL]); pd_ = parametros(BASE)
+    cf, ci, cd = (float(np.average(x, weights=w)) for x, w in ((pf_["CN efectivo"], ar), (cn0, ar), (pd_["CN efectivo"], pd_["Área (km²)"])))
+    lo, hi = min(ci, cd), max(ci, cd); FC = cf / lo if cf < lo else (cf / hi if cf > hi else 1.0); lf = pf_["Lag (min)"]
+    FL = float(np.average(lf, weights=ar) / np.average(LAG0, weights=ar)) if lf.notna().all() else np.nan
+    print(f"CN medio: diseño {cd:.1f} · {INICIAL['nombre']} {ci:.1f} · {FINAL} {cf:.1f} → factor para el diseño: CN × {FC:.3f} · retardo × {FL:.2f}")
+    if FC == 1: print("ℹ️  Tu CN calibrado queda dentro de lo que explica la humedad del suelo: el CN de diseño no cambia.")
+    if FC == 1 and FL == 1: print("ℹ️  El diseño calibrado es igual al inicial: no hace falta repetir las tormentas. Escríbelo como resultado.")
+    if np.isnan(FL): print("⚠️  No se puede leer el retardo de tu calibración final (falta el .basin o lo pisó otra corrida): usa el factor que anotaste."); FL = 1.0
+    if BASE["papel"] != "T25": print("⚠️  Falta la tormenta de 25 años inicial: es la base de esta tabla.")
+    v = valores(pd_["CN efectivo"], pd_["Lag (min)"], FC, FL)
+    PCAL = pd.DataFrame({"Subcuenca": pd_.Subcuenca, "CN de diseño": pd_["CN efectivo"].round(1), "Lag de diseño (min)": pd_["Lag (min)"].round(0), "CN calibrado": v[0], "Ia calibrada (mm)": v[1], "Lag calibrado (min)": v[2]})
+    print("Valores para el Basin Model Semidistribuido_Calibrado:"); display(PCAL)
+PARES = {T: (c, POR_PAPEL[f"T{T} calibrado"]) for T, c in DIS.items() if f"T{T} calibrado" in POR_PAPEL}
+if PARES:
+    DISCAL = pd.DataFrame([(T, a["qp"], b["qp"], 100 * (b["qp"] / a["qp"] - 1), horas(a), horas(b), a["vol"], b["vol"], b["vol"] / b["P"]) for T, (a, b) in PARES.items()],
+                          columns=["T (años)", "Qp inicial (m³/s)", "Qp calibrado (m³/s)", "Cambio del pico (%)", "Hora del pico inicial (h)", "Hora del pico calibrado (h)", "V inicial (mm)", "V calibrado (mm)", "C calibrado"])
+    print("\nDiseño antes y después de calibrar"); display(DISCAL.round(2))
+    if PCAL is not None:
+        for T, (a, b) in PARES.items():
+            usado = parametros(b).set_index("Subcuenca")["CN efectivo"].reindex(PCAL.Subcuenca).values
+            if np.nanmax(np.abs(usado - PCAL["CN calibrado"].values)) > 1: print(f"⚠️  {b['nombre']} corrió con CN {', '.join(f'{x:.1f}' for x in usado)}, distintos de la tabla de arriba: revisa sus valores o explica por qué.")
+    y_ = np.arange(len(PARES)); fig, ax = plt.subplots(1, 2, figsize=(14, 4.8), gridspec_kw={"width_ratios": [1.7, 1]})
+    for T, (a, b) in PARES.items():
+        if a["Q"] is not None and b["Q"] is not None:
+            ax[0].plot(horas(a, a["Q"].index), a["Q"], ls="--", lw=1.4, color=COL.get(T), label=f"T = {T} · inicial"); ax[0].plot(horas(b, b["Q"].index), b["Q"], lw=2.4, color=COL.get(T), label=f"T = {T} · calibrado")
+    ax[0].set_xlabel("Horas desde el inicio de la simulación"); ax[0].set_ylabel("Caudal en la salida (m³/s)"); ax[0].set_title("Hidrogramas en la salida")
+    if ax[0].lines: ax[0].legend(frameon=False, fontsize=9)
+    else: ax[0].text(0.5, 0.5, "Sin .dss no hay hidrogramas", ha="center", transform=ax[0].transAxes)
+    ax[1].bar(y_ - 0.2, DISCAL["Qp inicial (m³/s)"], 0.4, color="#B8C9D1", label="Inicial"); ax[1].bar(y_ + 0.2, DISCAL["Qp calibrado (m³/s)"], 0.4, color="#1F6F8B", label="Calibrado")
+    for y, r in zip(y_, DISCAL.itertuples()): ax[1].text(y + 0.2, r[3], f"{r[4]:+.0f} %", ha="center", va="bottom", fontsize=9)
+    ax[1].set_xticks(y_, [f"T = {T}" for T in PARES]); ax[1].margins(y=0.18); ax[1].set_ylabel("Caudal pico (m³/s)"); ax[1].legend(frameon=False, fontsize=9); ax[1].set_title("Caudal pico")
+    for a in ax: a.grid(alpha=0.3)
+    fig.suptitle(f"Paso 5C · Tormentas de diseño antes y después de calibrar · {CUENCA}", fontweight="bold"); plt.tight_layout(); plt.savefig("salidas/P3r_08_diseno_calibrado.png", dpi=150); plt.show()
+elif DIS: print("·  Sin tormentas de diseño calibradas todavía: corre al menos P5_T25_calibrado.")
+""")
 
 md(r"""
 ---
 ## Paso 6 · Sensibilidad del caudal pico de 25 años · Sesión 3.3
 > **Aula virtual:** *Práctica 3. Paso 6: sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo.*
 
-Cada corrida cambia **un** parámetro respecto de `P4_T25`. El **índice de sensibilidad** es el cambio relativo del
+Cada corrida cambia **un** parámetro respecto de la corrida de 25 años. El **índice de sensibilidad** es el cambio relativo del
 pico dividido entre el cambio relativo del parámetro: $IS = (\Delta Q_p/Q_p)/(\Delta x/x)$. Si |IS| > 1, el pico
 reacciona **más** que el parámetro: ese parámetro hay que medirlo con más cuidado.
+
+**En HEC-HMS:** haz una copia del Basin Model de diseño para cada corrida, escribe los valores de la tabla (cambia el CN con
+su Ia, **o** el retardo; nunca los dos), pon **Include Subbasins: Yes** en el Meteorologic Model de 25 años y corre
+`P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20` y `P6_Lag_mas20`.
 """)
-code(r'''
-SENS = None
-if "P4_T25" in SIMS:
-    qb, tb_, vb = resumen(SIMS["P4_T25"].Q); hb = (tb_ - pd.Timestamp("2026-01-01")).total_seconds() / 3600
-    CASOS = [("P6_CN_menos10", "CN", -10), ("P6_CN_mas10", "CN", 10), ("P6_Lag_menos20", "Lag", -20), ("P6_Lag_mas20", "Lag", 20)]
-    filas = []
-    for n, par, cambio in CASOS:
-        if n in SIMS:
-            q, t_, v = resumen(SIMS[n].Q); h_ = (t_ - pd.Timestamp("2026-01-01")).total_seconds() / 3600
-            filas.append((n, par, cambio, q, 100 * (q / qb - 1), (100 * (q / qb - 1)) / cambio, h_ - hb, v - vb))
-    if filas:
-        SENS = pd.DataFrame(filas, columns=["Simulación", "Parámetro", "Cambio (%)", "Qp (m³/s)", "ΔQp (%)", "Índice IS", "Δ hora del pico (h)", "Δ volumen (mm)"])
-        display(SENS.round(2))
-        fig, ax = plt.subplots(figsize=(9, 3.8))
-        etiquetas = [f"{p} {c:+d} %" for p, c in zip(SENS.Parámetro, SENS["Cambio (%)"])]
-        ax.barh(etiquetas, SENS["ΔQp (%)"], color=["#B3541A" if v > 0 else "#1F6F8B" for v in SENS["ΔQp (%)"]])
-        for y_, v in enumerate(SENS["ΔQp (%)"]): ax.text(v, y_, f" {v:+.1f} % ", va="center", ha="left" if v > 0 else "right", fontsize=9)
-        ax.axvline(0, color="k", lw=0.8); ax.set_xlabel(f"Cambio del caudal pico respecto de P4_T25 ({qb:.0f} m³/s), %"); ax.grid(axis="x", alpha=0.3)
-        lim = SENS["ΔQp (%)"].abs().max() * 1.35; ax.set_xlim(-lim, lim)
-        ax.set_title(f"Paso 6 · Sensibilidad del pico de 25 años · {CUENCA}", fontweight="bold")
-        plt.tight_layout(); plt.savefig("salidas/P3r_05_sensibilidad.png", dpi=150); plt.show()
-        print(f"Rango de caudales pico para T = 25 años: {SENS['Qp (m³/s)'].min():.0f} a {SENS['Qp (m³/s)'].max():.0f} m³/s (base {qb:.0f} m³/s)")
-        manda = SENS.groupby("Parámetro")["Índice IS"].apply(lambda x: x.abs().mean()).idxmax()
-        print(f"El parámetro que más mueve el pico en tu cuenca es el {manda}.")
-    else:
-        print("·  Sin simulaciones del paso 6 todavía (hojas P6_…).")
-else:
-    print("·  Falta P4_T25, que es la base de la sensibilidad.")
-''')
+code(r"""
+if "T25" in POR_PAPEL:
+    ps_ = parametros(POR_PAPEL["T25"]); cl = [valores(ps_["CN efectivo"], ps_["Lag (min)"], fc, fl) for fc, fl in ((0.9, 1), (1.1, 1), (1, 0.8), (1, 1.2))]
+    VSENS = pd.DataFrame({"Subcuenca": ps_.Subcuenca, "CN −10 %": cl[0][0], "Ia con CN −10 % (mm)": cl[0][1], "CN +10 %": cl[1][0], "Ia con CN +10 % (mm)": cl[1][1], "Lag −20 % (min)": cl[2][2], "Lag +20 % (min)": cl[3][2]})
+    print("Valores para las cuatro corridas de sensibilidad:"); display(VSENS)
+else: VSENS = None; print("·  Primero la tormenta de 25 años (parte 1).")
+""")
+code(r"""
+SENS = None; b0 = POR_PAPEL.get("T25"); f_ = []
+for p_, c in POR_PAPEL.items():
+    m = re.fullmatch(r"(CN|Lag)([+-]\d+)", p_)
+    if m and b0:
+        x = int(m.group(2)); dq = 100 * (c["qp"] / b0["qp"] - 1)
+        f_.append((c["nombre"], m.group(1), x, c["qp"], dq, dq / x, horas(c) - horas(b0), c["vol"] - b0["vol"]))
+if f_:
+    SENS = pd.DataFrame(f_, columns=["Simulación", "Parámetro", "Cambio (%)", "Qp (m³/s)", "ΔQp (%)", "Índice IS", "Δ hora del pico (h)", "Δ volumen (mm)"]).sort_values(["Parámetro", "Cambio (%)"])
+    display(SENS.round(2))
+    fig, ax = plt.subplots(figsize=(9, 3.8)); v = SENS["ΔQp (%)"]
+    ax.barh([f"{p} {c:+d} %" for p, c in zip(SENS["Parámetro"], SENS["Cambio (%)"])], v, color=["#B3541A" if x > 0 else "#1F6F8B" for x in v])
+    for y, x in enumerate(v): ax.text(x, y, f" {x:+.1f} % ", va="center", ha="left" if x > 0 else "right", fontsize=9)
+    ax.axvline(0, color="k", lw=0.8); ax.set_xlim(-v.abs().max() * 1.35, v.abs().max() * 1.35); ax.grid(axis="x", alpha=0.3)
+    ax.set_xlabel(f"Cambio del caudal pico respecto de {b0['nombre']} ({b0['qp']:.0f} m³/s), %"); ax.set_title(f"Paso 6 · Sensibilidad del pico de 25 años · {CUENCA}", fontweight="bold")
+    plt.tight_layout(); plt.savefig("salidas/P3r_06_sensibilidad.png", dpi=150); plt.show()
+    print(f"El parámetro que más mueve el pico en tu cuenca es el {SENS.groupby('Parámetro')['Índice IS'].apply(lambda x: x.abs().mean()).idxmax()}.")
+else: print("·  Sin corridas de sensibilidad (CN ±10 %, Lag ±20 %) o sin la T25 de base.")
+""")
 
 md(r"""
 ---
@@ -412,7 +722,7 @@ md(r"""
 
 El caudal de un río tiene dos partes: la **escorrentía directa**, que llega rápido después de la lluvia, y el
 **flujo base**, que sale despacio del agua subterránea y mantiene el río en el estiaje. Se usa el **caudal diario real**
-de tu cuenca: la hoja *Caudal_diario* del libro (la misma fuente de tu evento de calibración).
+de tu cuenca en los últimos 30 años, descargado en el paso 5 (GEOGloWS corregido: decláralo).
 
 | Método | Cómo traza el flujo base | Dónde se aplica |
 |---|---|---|
@@ -424,7 +734,7 @@ de tu cuenca: la hoja *Caudal_diario* del libro (la misma fuente de tu evento de
   vive del agua subterránea.
 - **Curva de recesión:** en días sin lluvia el caudal baja como $Q_t = Q_0\,k^t$, con $k$ (por día) entre 0 y 1.
   Aquí se mide en **todas** las bajadas largas de la serie, cuando ya casi solo queda flujo base. En el paso 5 usaste
-  otra $k$, medida en la **cola de un solo evento** (aún con escorrentía directa): por eso suele salir menor. Compáralas
+  (si activaste el flujo base) otra $k$, medida en la **cola de un solo evento**: por eso suele salir menor. Compáralas
   en el apartado 3.6 del capítulo.
 
 **Ejemplo a mano (filtro, primer día).** El caudal sube de 10 a 30 m³/s y $f_0 = 0$:
@@ -434,10 +744,10 @@ $b_1 = 30 - 19{,}25 = 10{,}75$ m³/s.
 > **Mano antes que modelo.** Antes de ejecutar, escribe tu predicción: un río de la costa de Manabí, con lluvias de
 > enero a mayo y un estiaje largo, ¿tendrá un BFI mayor o menor que 0,5? ¿Por qué?
 """)
-code(r'''
+code(r"""
 BF_RES = None
 def lyne_hollick(q, a=0.925, pasadas=3):
-    """Flujo base con el filtro de Lyne y Hollick: pasadas de ida, vuelta e ida."""
+    # Flujo base con el filtro de Lyne y Hollick: pasadas de ida, vuelta e ida
     b = np.asarray(q, float).copy()
     for k_ in range(pasadas):
         x = b if k_ % 2 == 0 else b[::-1]
@@ -448,18 +758,11 @@ def lyne_hollick(q, a=0.925, pasadas=3):
         b = y if k_ % 2 == 0 else y[::-1]
     return b
 
-# 1) Serie diaria: la hoja Caudal_diario (o, si tu libro es de una versión anterior, solo el evento)
-if "Caudal_diario" in LIBRO.sheet_names:
-    QD = hoja("Caudal_diario"); QD["fecha"] = pd.to_datetime(QD["fecha"]); QD = QD.set_index("fecha").asfreq("D")
-    QS = QD["Q (m³/s)"].astype(float)
-    PS = QD["P media de la cuenca (mm)"].astype(float) if "P media de la cuenca (mm)" in QD else None
-    ORIGEN_QD = str(DATOS.get("Caudal diario (hoja Caudal_diario): origen", DATOS["Evento: origen del caudal"]))
-    MIN_SEG = 30
-else:
-    print("⚠️  Tu libro no tiene la hoja Caudal_diario (es de una versión anterior del cuaderno de insumos).")
-    print("    Vuelve a ejecutar el cuaderno de insumos para tenerla. Por ahora se usan solo los días del evento:")
-    print("    un BFI de tan pocos días NO representa tu cuenca.")
-    QS = QOBS.asfreq("D"); PS = POBS.asfreq("D"); ORIGEN_QD = str(DATOS["Evento: origen del caudal"]); MIN_SEG = 5
+# 1) Serie diaria de los últimos 30 años y su lluvia (descargadas en el paso 5)
+QS = Q_DIA.dropna(); QS = QS[QS.index >= QS.index.max() - pd.DateOffset(years=30)].asfreq("D"); PS = P_DIA; MIN_SEG = 30
+if QOBS is None or QOBS.isna().any():                 # sin evento en HEC-HMS: la mayor crecida de la serie
+    p_ = QS.idxmax(); QOBS = QS.reindex(pd.date_range(p_ - pd.Timedelta(days=4), p_ + pd.Timedelta(days=8))); POBS = P_DIA.reindex(QOBS.index)
+    print(f"Sin evento completo en HEC-HMS: la separación gráfica usa la mayor crecida de la serie ({p_:%d/%m/%Y}).")
 
 # 2) Filtro digital por tramos sin datos faltantes
 BF = pd.Series(np.nan, index=QS.index)
@@ -482,9 +785,7 @@ for _, g in QS[baja].groupby(grupo[baja]):
     if len(g) >= 6:
         g2 = g.iloc[2:]; ratios += list((g2 / g2.shift(1)).dropna()); TRAMOS_REC.append(g)   # sin los 2 primeros días (aún hay escorrentía directa)
 K_SERIE = float(np.median(ratios)) if ratios else np.nan
-K_EVENTO = numero(DATOS.get("Constante de recesión del evento k (1/día)", np.nan))
-print(f"Constante de recesión de la serie k = {K_SERIE:.3f} por día ({len(TRAMOS_REC)} tramos de bajada)"
-      + (f" · la del evento que usaste en HEC-HMS: {K_EVENTO:.3f}" if not pd.isna(K_EVENTO) else ""))
+print(f"Constante de recesión de la serie k = {K_SERIE:.3f} por día ({len(TRAMOS_REC)} tramos de bajada)")
 
 # 4) Métodos gráficos sobre el evento de calibración
 q = QOBS.astype(float); pico = q.idxmax(); ini = q.loc[:pico].idxmin(); q_ini = q.loc[ini]
@@ -535,7 +836,7 @@ if TRAMOS_REC:
 ax.set_xlabel("Días desde el inicio de la bajada"); ax.set_ylabel("Caudal (m³/s, escala log)"); ax.grid(alpha=0.3, which="both")
 ax.set_title("Curva de recesión", fontsize=10, fontweight="bold")
 fig.suptitle(f"Sesión 3.4 · Flujo base · {CUENCA} · BFI = {BFI:.2f}", fontweight="bold")
-plt.tight_layout(); plt.savefig("salidas/P3r_06_flujo_base.png", dpi=150); plt.show()
+plt.tight_layout(); plt.savefig("salidas/P3r_07_flujo_base.png", dpi=150); plt.show()
 BF_RES = [("BFI (Lyne y Hollick, α = 0,925, 3 pasadas)", round(BFI, 3), "—", ORIGEN_QD),
           ("Período de la serie diaria", f"{QS.index.min():%Y}–{QS.index.max():%Y}", "", ORIGEN_QD),
           ("Constante de recesión de la serie", round(K_SERIE, 3), "1/día", "tramos de bajada sin lluvia"),
@@ -544,49 +845,41 @@ for _, r in SEP.iterrows():
     BF_RES.append((f"Escorrentía directa del evento · {r.Método}", round(r["Escorrentía directa (mm)"], 1), "mm", f"evento del {pico.date()}"))
 pd.DataFrame({"fecha": QS.index.date, "Q (m³/s)": QS.values, "Flujo base (m³/s)": BF.values}).to_csv(
     f"salidas/flujo_base_{CUENCA}_{SLUG}.csv", index=False, encoding="utf-8-sig")
-''')
+""")
 
 
 md(r"""
 ---
 ## Expediente del capítulo 3 y descarga
-Ejecútalo al final de cada sesión: junta lo que ya tengas. El ZIP de la formativa es el que descargas después del paso 6.
+Junta lo que ya tengas. Guarda este ZIP: sus figuras y tablas van en la versión final del capítulo 3 y en el proyecto integrador.
 """)
-code(r'''
-fu = "HEC-HMS · simulaciones del estudiante"; exp = []
-exp += [("3.0", "Simulaciones registradas con resultados", len(REVISION), "n.º", "Registro (TAC)"),
-        ("3.0", "Simulaciones de calibración", len(P5), "n.º", "Registro (TAC)")]
+code(r"""
+fu = "HEC-HMS · simulaciones del estudiante"; exp = [("3.0", "Simulaciones leídas de HEC-HMS", len(RES), "n.º", "archivos .results (TAC)"), ("3.1", "Área en la salida", round(A_KM2, 1), "km²", fu), ("3.1", "CN medio efectivo", round(CN_MEDIO, 1), "—", fu)]
+for _, r in PAR.iterrows(): exp += [("3.1", f"{r.Subcuenca} · área", round(r["Área (km²)"], 1), "km²", fu), ("3.1", f"{r.Subcuenca} · CN efectivo", round(r["CN efectivo"], 1), "—", fu)]
 if P3 is not None:
-    for _, r in P3.iterrows(): exp.append(("3.2", f"Qp T=25 · {r.Hidrograma}", round(r["Qp (m³/s)"], 0), "m³/s", fu if "HEC" in r.Hidrograma else "Unidad II"))
+    for _, r in P3.iterrows(): exp.append(("3.2", f"Qp T=25 · {r.Hidrograma}", round(r["Qp (m³/s)"]), "m³/s", fu if "HEC" in r.Hidrograma else "método de la Unidad II"))
 if P4 is not None:
-    for _, r in P4.iterrows():
-        exp += [("3.3", f"Qp {r.Simulación}", round(r["Qp (m³/s)"], 0), "m³/s", fu), ("3.3", f"Hora del pico {r.Simulación}", round(r["Hora del pico (h)"], 1), "h", fu),
-                ("3.3", f"Volumen {r.Simulación}", round(r["Volumen (mm)"], 1), "mm", fu)]
+    for _, r in P4.iterrows(): exp += [("3.3", f"{k.split(' (')[0]} T={int(r['T (años)'])}", round(r[k], d), u, fu) for k, d, u in (("Qp (m³/s)", 0, "m³/s"), ("Hora del pico (h)", 1, "h"), ("Volumen V (mm)", 1, "mm"), ("C = V/P", 2, "—"), ("q (m³/s/km²)", 2, "m³/s/km²"))]
 if TRAMO is not None:
-    exp += [("3.3", "Atenuación del pico en el tramo (T=25)", round(TRAMO["Atenuación (%)"], 1), "%", fu), ("3.3", "Retraso del pico en el tramo (T=25)", round(TRAMO["Retraso del pico (h)"], 1), "h", fu)]
+    for _, r in TRAMO.iterrows(): exp.append(("3.3", f"Atenuación en {r.Tramo} T={int(r['T (años)'])}", round(r["Atenuación (%)"], 1), "%", fu))
 if CAL is not None:
-    f_ = CAL.loc[FINAL]
-    exp += [("3.4", "Calibración final", FINAL, "", str(f_["Qué cambiaste"])), ("3.4", "NSE (diario)", round(f_.NSE, 3), "—", fu),
-            ("3.4", "RMSE (diario)", round(f_["RMSE (m³/s)"], 2), "m³/s", fu), ("3.4", "PBIAS", round(f_["PBIAS (%)"], 1), "%", fu),
-            ("3.4", "Error en el pico diario", round(f_["Error en el pico (%)"], 1), "%", fu), ("3.4", "Calificación (Moriasi et al., 2007)", f_.Calificación, "", fu),
-            ("3.4", "Origen del caudal observado", str(DATOS["Evento: origen del caudal"]), "", "cuaderno de insumos")]
-if BF_RES is not None:
-    exp += [("3.6", k_, v_, u_, f_) for k_, v_, u_, f_ in BF_RES]
+    exp += [("3.4", "Corrida final del evento", FINAL, "", fu), ("3.4", "Origen del caudal observado", ORIGEN_EV, "", ""), ("3.4", "Humedad antecedente", AMC, "", f"P5 = {P5D:.0f} mm")]
+    for k, u in (("NSE", "—"), ("RMSE (m³/s)", "m³/s"), ("PBIAS (%)", "%"), ("Error en el pico (%)", "%"), ("Error en el volumen (%)", "%")):
+        if k in CAL and pd.notna(CAL.loc[FINAL, k]): exp.append(("3.4", k.split(" (")[0], round(CAL.loc[FINAL, k], 2), u, fu))
+if DISCAL is not None:
+    for _, r in DISCAL.iterrows(): exp += [("3.4", f"Qp calibrado T={int(r['T (años)'])}", round(r["Qp calibrado (m³/s)"]), "m³/s", fu), ("3.4", f"Cambio del pico al calibrar T={int(r['T (años)'])}", round(r["Cambio del pico (%)"], 1), "%", fu)]
 if SENS is not None:
-    for _, r in SENS.iterrows(): exp.append(("3.5", f"ΔQp {r.Parámetro} {r['Cambio (%)']:+d} %", round(r["ΔQp (%)"], 1), "%", fu))
-    exp.append(("3.5", "Rango de Qp T=25 (sensibilidad)", f"{SENS['Qp (m³/s)'].min():.0f}–{SENS['Qp (m³/s)'].max():.0f}", "m³/s", fu))
+    for _, r in SENS.iterrows(): exp.append(("3.5", f"ΔQp {r['Parámetro']} {r['Cambio (%)']:+d} %", round(r["ΔQp (%)"], 1), "%", fu))
+exp += [("3.6", *x) for x in BF_RES]
 EXP = pd.DataFrame([("3",) + x for x in exp], columns=["capitulo", "apartado", "campo", "valor", "unidad", "fuente"])
-EXP.to_csv(f"salidas/expediente_P3_resultados_{CUENCA}_{SLUG}.csv", index=False, encoding="utf-8-sig")
-REVISION.to_csv(f"salidas/registro_simulaciones_{CUENCA}_{SLUG}.csv", index=False, encoding="utf-8-sig")
-if CAL is not None: CAL.to_csv(f"salidas/calibracion_{CUENCA}_{SLUG}.csv", encoding="utf-8-sig")
-paquete = shutil.make_archive(f"Practica3_Resultados_{CUENCA}_{SLUG}", "zip", "salidas")
-print("✅ Paquete:", paquete)
+for nombre, df in (("expediente_P3_resultados", EXP), ("registro_simulaciones", REVISION), ("parametros", PAR), ("tabla_3_2_sintesis", P4), ("aporte_subcuencas", SUBT), ("transito_tramo", TRAMO), ("calibracion", CAL), ("diseno_calibrado", DISCAL), ("valores_calibraciones", PROP), ("valores_diseno_calibrado", PCAL), ("valores_sensibilidad", VSENS), ("corridas_que_faltan", PLAN), ("sensibilidad", SENS)):
+    if df is not None: df.to_csv(f"salidas/{nombre}_{CUENCA}_{SLUG}.csv", index=nombre == "calibracion", encoding="utf-8-sig")
+paquete = shutil.make_archive(f"Practica3_Resultados_{CUENCA}_{SLUG}", "zip", "salidas"); print("✅ Paquete:", paquete)
 try:
     from google.colab import files; files.download(paquete)
-except ImportError:
-    print("Descárgalo desde el panel de archivos de Colab.")
+except ImportError: print("Descárgalo desde el panel de archivos.")
 EXP
-''')
+""")
 
 md(r"""
 ---
@@ -597,7 +890,8 @@ md(r"""
 3. **3.3 Diseño y tránsito.** ¿Cuántas horas tarda en llegar el pico de 100 años? ¿Cuánto lo atenúa el tramo? ¿Qué
    significa para una alerta temprana en tu cuenca?
 4. **3.4 Calibración.** Cuenta qué cambiaste en cada corrida y por qué. ¿Tu NSE es satisfactorio? Si el caudal fue un
-   «evento provisto» o los datos son diarios, di qué limita eso.
+   «evento provisto» o los datos son diarios, di qué limita eso. ¿Cuánto cambió tu caudal de 25 años al usar el modelo
+   calibrado, y con cuál de los dos diseñarías?
 5. **3.5 Sensibilidad.** ¿Qué parámetro manda en tu cuenca? ¿Qué dato medirías mejor si tuvieras presupuesto?
 6. **3.6 Flujo base (sesión 3.4).** ¿Qué parte del caudal de tu río viene del agua subterránea (BFI)? ¿Coinciden los
    métodos gráficos con el filtro digital en tu evento? ¿Se parece la constante de recesión de la serie a la que usaste
@@ -606,7 +900,7 @@ md(r"""
    qué tan confiable es (NSE, origen de los datos) y qué harías para mejorarlo.
 
 **Lista de cierre del capítulo 3:** esquema del modelo (3.1) · tabla de parámetros (3.1) · figura HEC-HMS frente a la
-Unidad II (3.2) · hidrogramas de 10, 25 y 100 años y tránsito (3.3) · calibración con su tabla de indicadores (3.4) ·
+Unidad II (3.2) · hidrogramas de 10, 25 y 100 años y tránsito (3.3) · calibración con su tabla de indicadores (3.4) · diseño antes y después de calibrar (3.4) ·
 tornado de sensibilidad (3.5) · separación del flujo base y BFI (3.6) · conclusión (3.7) · registro de simulaciones.
 """)
 save(sys.argv[1] if len(sys.argv) > 1 else "P3_analisis_resultados_hec_hms.ipynb")

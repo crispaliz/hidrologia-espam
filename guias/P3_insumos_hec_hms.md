@@ -83,9 +83,11 @@ La **guía de HEC-HMS** al final del cuaderno está ordenada por los pasos 1 a 6
 
 **Mano antes que modelo:** antes de cada corrida escribe qué esperas (¿el pico será mayor o menor que el triangular?).
 
-**Dos errores que hay que evitar al escribir en HEC-HMS:**
-1. **Primera hora de lluvia.** En la tabla del pluviómetro, el primer valor va en la fila de las **01:00**. Si lo pones a las 00:00, HEC-HMS lo
-   ignora. Compruébalo: *Total Precipitation* del *Summary* debe ser tu P24.
+**Dos reglas al escribir en HEC-HMS:**
+1. **Regla de HEC-HMS: la fila de las 00:00 no se usa.** Cada valor de lluvia pertenece a la hora en que **termina** su intervalo: el de las
+   01:00 es lo que llovió de 00:00 a 01:00. Por eso la simulación empieza a las 00:00 y el primer dato va a las **01:00**. La hoja
+   *Lluvia_diseno* ya viene así: copia la columna completa y pégala desde la fila de las 01:00 (la lluvia ocupa 24 filas, hasta las 24:00; el resto son ceros).
+   **Comprueba:** en el *Summary*, la lluvia total debe ser tu P24. Si falta el primer valor, la columna se pegó desde las 00:00.
 2. **Intervalo del evento.** `Control_Evento` usa los minutos de la hoja **Control**, aunque la lluvia del evento sea diaria. Nunca 1 día.
 
 **¿No pudiste armar el proyecto?** En [`datos/hms_proyectos`](../datos/hms_proyectos/README.md) hay uno por cuenca, sin correr. Ábrelo, compáralo con tu

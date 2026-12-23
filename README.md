@@ -54,16 +54,16 @@ tiempo de concentración del capítulo 1.
 ### Unidad III · Modelación → Capítulo 3: modelo de crecidas en HEC-HMS
 
 La Práctica 3 se hace en **HEC-HMS** (gratuito, funciona sin internet). Dos cuadernos la acompañan: uno prepara todo
-lo que escribes en HEC-HMS y otro analiza lo que HEC-HMS te devuelve. Entre los dos viaja un libro de Excel,
-`HMS_<cuenca>_<estudiante>.xlsx`, que también es tu **registro de simulaciones**.
+lo que escribes en HEC-HMS (un libro de Excel, `HMS_<cuenca>_<estudiante>.xlsx`) y otro lee **directamente la carpeta de
+tu proyecto de HEC-HMS**, en ZIP, y analiza tus corridas. No hay que copiar resultados a Excel para usarlo.
 
 | Cuaderno | Qué hace | Produce | Cuaderno |
 |---|---|---|---|
 | Insumos | Divide tu cuenca en subcuencas y tramos; calcula área, CN, Ia y retardo de cada subcuenca, Muskingum K y X, las tormentas de diseño de 10, 25 y 100 años, el intervalo de cálculo, el evento de calibración y los valores de sensibilidad; trae la guía paso a paso para HEC-HMS | Libro `HMS_….xlsx`, esquema del modelo, mapas para HEC-HMS (`mapa_hms_….zip`), `expediente_P3_insumos_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_insumos_hec_hms.ipynb) |
-| Análisis | Lee las simulaciones pegadas en el libro: HEC-HMS frente al hidrograma de la Unidad II, diseño y tránsito, calibración (NSE, RMSE, PBIAS), sensibilidad y, en la sesión 3.4, separación del flujo base y BFI con el caudal diario de la hoja `Caudal_diario` | Figuras `P3r_…`, `expediente_P3_resultados_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_analisis_resultados_hec_hms.ipynb) |
+| Análisis ([guía](guias/P3_analisis_resultados_hec_hms.md)) | Lee los archivos `.results`, `.dss` y `.basin` de tu proyecto, o el [ejemplo del Carrizal](datos/hms_carrizal.zip): HEC-HMS frente al hidrograma de la Unidad II, diseño y tránsito, calibración (NSE, RMSE, PBIAS), sensibilidad y, en la sesión 3.4, separación del flujo base y BFI con el caudal diario de la cuenca | Figuras `P3r_…`, `expediente_P3_resultados_….csv` | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/crispaliz/hidrologia-espam/blob/main/notebooks/P3_analisis_resultados_hec_hms.ipynb) |
 
 El cuaderno de insumos necesita el ZIP del paso 2 de la Práctica 1 (tu cuenca de trabajo). El de análisis se puede
-ejecutar después de cada paso: las hojas que aún estén vacías se saltan.
+ejecutar después de cada paso: las corridas que aún no tengas se saltan.
 Los dos cuadernos y la guía de HEC-HMS siguen los pasos 1 a 6 de la Práctica 3 tal como están en el aula virtual
 (sesiones 3.1 a 3.3) y la sesión 3.4 (flujo base y cierre del capítulo 3).
 

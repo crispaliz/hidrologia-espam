@@ -1004,7 +1004,8 @@ HEC-HMS 4.x en inglés; si tu versión cambia un nombre, busca el más parecido.
    - Pestaña *Time-Series Gage*: **Data Source: Manual Entry**, **Units: Incremental Millimeters**, **Time Interval: 1 Hour**.
    - Pestaña *Time Window*: el mismo inicio y fin de la hoja **Control**, fila `Control_Diseno` (el pluviómetro debe
      cubrir toda la simulación).
-   - Pestaña *Table*: pega la columna **T25** de la hoja **Lluvia_diseno**. Solo las primeras 24 horas tienen lluvia;
+   - Pestaña *Table*: pega la columna **T25** de la hoja **Lluvia_diseno**, con el primer valor en la fila de las **01:00**
+     (la fila de las 00:00 va vacía o en cero: HEC-HMS no usa ese dato y perderías la primera hora de lluvia). Solo las primeras 24 horas tienen lluvia;
      el resto son ceros y también se pegan.
 7. Repite para `P_T10` y `P_T100`.
 8. **Components → Create Component → Basin Model**, nombre `Agregado`. Con la herramienta **Subbasin Creation Tool**
@@ -1034,7 +1035,7 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
     la hora del pico y el volumen (columnas amarillas).
 15. Abre **Time-Series Table** de `Salida`, haz clic dentro de la tabla, **Ctrl+A** y **Ctrl+C**, y pega con **Ctrl+V**
     en la celda **A1** de la hoja `P3_T25_agregado`.
-16. Sube el libro al cuaderno `P3_analisis_resultados_hec_hms.ipynb` y mira el **paso 3**.
+16. Opcional: sube el **ZIP de la carpeta de tu proyecto de HEC-HMS** al cuaderno `P3_analisis_resultados_hec_hms.ipynb` y mira el **paso 3**. Lee tus corridas directamente, sin el libro.
 
 ### Paso 4 · Tránsito por el cauce principal y tormentas de 10 y 100 años (sesión 3.2)
 17. Crea el Basin Model `Semidistribuido`. Si quieres ver el relieve, añade como mapa de fondo los *shapefiles* de
@@ -1050,7 +1051,7 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
 23. Crea y corre `P4_T10`, `P4_T25` y `P4_T100` (Basin Model `Semidistribuido`, `Control_Diseno`). Copia cada tabla de
     `Salida` en su hoja y llena el **Registro**, como en los puntos 14 y 15.
 24. Opcional: de `P4_T25`, copia la **Time-Series Table** del tramo `R_Tramo1` (entrada y salida) en la hoja `P4_tramo_T25`.
-25. Sube el libro al cuaderno de análisis y mira el **paso 4**.
+25. Opcional: sube el **ZIP de la carpeta de tu proyecto de HEC-HMS** al cuaderno de análisis y mira el **paso 4**.
 
 ### Paso 5 · Calibración ajustando el número de curva y el tiempo de retardo (sesión 3.3)
 26. Crea el pluviómetro `P_evento` con **Time Interval: 1 Day**, ventana igual a `Control_Evento` (hoja **Control**),
@@ -1069,20 +1070,19 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
     `Semidistribuido_Evento`, `Evento` y `Control_Evento`). Anota en **Registro** qué cambiaste en cada una y marca con «sí»
     la calibración final. Cada corrida es evidencia de TAC. Si necesitas más de cuatro, guarda solo las cuatro mejores
     (la final entre ellas) y anota las demás en la columna «Qué observaste».
-31. Sube el libro al cuaderno de análisis y mira el **paso 5**.
+31. Opcional: sube el **ZIP de la carpeta de tu proyecto de HEC-HMS** al cuaderno de análisis y mira el **paso 5**.
 
 ### Paso 6 · Sensibilidad del caudal pico de 25 años (sesión 3.3)
 32. Sobre una copia de `Semidistribuido`, cambia el CN de **todas** las subcuencas con los valores de la hoja
     **Sensibilidad** (con su Ia) y corre `P6_CN_menos10` y `P6_CN_mas10` con `Diseno_T25` y `Control_Diseno`. Vuelve a
     los valores originales y haz lo mismo con el retardo (`P6_Lag_menos20`, `P6_Lag_mas20`).
-33. Sube el libro al cuaderno de análisis y mira el **paso 6**.
+33. Opcional: sube el **ZIP de la carpeta de tu proyecto de HEC-HMS** al cuaderno de análisis y mira el **paso 6**.
 
 **Trabajo formativo (2 puntos):** con los seis pasos corridos, entrega en el aula virtual, **hasta el domingo 27 de
 diciembre de 2026 a las 23:59**, este libro con el registro de simulaciones completo y el ZIP del cuaderno de análisis.
 
 ### Sesión 3.4 · Flujo base y cierre del capítulo 3
-No se usa HEC-HMS. El cuaderno de análisis separa el flujo base del caudal diario real de tu cuenca (hoja
-**Caudal_diario** de este libro), calcula el índice de flujo base (BFI) y arma el cierre del capítulo 3.
+No se usa HEC-HMS. El cuaderno de análisis descarga el caudal diario de tu cuenca, separa el flujo base, calcula el índice de flujo base (BFI) y arma el cierre del capítulo 3.
 """)
 save(sys.argv[1] if len(sys.argv) > 1 else "P3_insumos_hec_hms.ipynb")
 

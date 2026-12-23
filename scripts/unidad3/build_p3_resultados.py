@@ -36,7 +36,7 @@ comprimida en ZIP y el cuaderno encuentra tus corridas.
 
 Si solo tienes los `.results`, súbelos sueltos: salen las tablas, pero no los hidrogramas ni el NSE.
 
-> **Formativa de la Unidad III.** Se entrega como dice su guía en el aula virtual. Este cuaderno no la cambia:
+> **Formativa de la Unidad III.** Se entrega como dice su [guía](https://github.com/crispaliz/hidrologia-espam/blob/main/guias/formativa_U3_hec_hms.md). Este cuaderno no la cambia:
 > es la práctica cuyos resultados llevas después a la versión final del capítulo 3 y al proyecto integrador.
 
 ## Los pasos de la Práctica 3, tal como están en el aula virtual

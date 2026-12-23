@@ -40,7 +40,11 @@ comparar con lo que calculaste en la Unidad II.
 | 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6: CN ±10 % y retardo ±20 % | Parte 2: `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Paso 6 |
 | 3.4 | Separación del flujo base en un hidrograma real de la cuenca y cierre del capítulo 3 | Hoja `Caudal_diario` del libro | — | Sesión 3.4 y cierre |
 
-**Formativa de la Unidad III:** se entrega como dice su guía en el aula virtual. Esta práctica no la cambia.
+**Formativa de la Unidad III:** se entrega como dice su [guía](https://github.com/crispaliz/hidrologia-espam/blob/main/guias/formativa_U3_hec_hms.md). Esta práctica no la cambia.
+
+**Proyecto de apoyo:** en [`datos/hms_proyectos`](https://github.com/crispaliz/hidrologia-espam/tree/main/datos/hms_proyectos) hay un proyecto de
+HEC-HMS por cada cuenca completa, armado con este cuaderno y **sin correr**. Úsalo para comparar con el tuyo o para continuar
+si no pudiste armarlo. Si trabajas una subcuenca propia, tus valores son los de tu libro, no los de ese proyecto.
 
 Los bloques **A a D** preparan tu cuenca (librerías, configuración, datos y relieve). Después, el cuaderno sigue
 el orden de los pasos 1 a 6 y termina con el libro de Excel y la guía de HEC-HMS.
@@ -1085,6 +1089,8 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
 31. **File → Save**, **cierra** HEC-HMS y comprime en ZIP la carpeta del proyecto (la que contiene el archivo `.hms`).
 32. Abre el cuaderno de la **parte 2**, `P3_analisis_resultados_hec_hms.ipynb`, y sube ese ZIP. Te dirá con qué valores correr
     `P5_calib_1` y `P5_calib_2`, luego las tormentas de diseño con el modelo calibrado y, al final, la sensibilidad.
+    Si calibras sin ese cuaderno, haz una **copia del Basin Model por cada calibración**, cambia primero el CN (con su Ia) y
+    después el retardo, y anota cada cambio en la hoja **Registro**.
 """)
 save(sys.argv[1] if len(sys.argv) > 1 else "P3_insumos_hec_hms.ipynb")
 

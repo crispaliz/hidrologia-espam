@@ -23,6 +23,8 @@ sin mover el exutorio. Trae parámetros, tormentas y evento. **No trae resultado
    [parte 2](../../guias/P3_analisis_resultados_hec_hms.md).
 
 ## Lo que debes saber
+- **Estado:** los archivos siguen el mismo formato de un proyecto guardado por HEC-HMS 4.14 y se revisó su contenido, pero **todavía no se han abierto en
+  HEC-HMS**. Si uno no abre o no corre, avisa al docente y arma el tuyo con la guía de la parte 1.
 - **Flujo base y caudal observado no vienen cargados.** Si los quieres, añádelos con el paso 5 de la guía del cuaderno (hojas *Subcuencas* y *Evento*).
   La parte 2 descarga sola el caudal del evento.
 - **Mapas de fondo:** están en `maps/`; añádelos con *Map Layers* si quieres ver las subcuencas.

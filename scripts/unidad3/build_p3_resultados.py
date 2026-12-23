@@ -477,6 +477,21 @@ compara día con día. Indicadores (Moriasi et al., 2007):
 | Sesgo | $PBIAS = 100\,\dfrac{\sum (Q_{obs} - Q_{sim})}{\sum Q_{obs}}$ | 0 % | ±25 % |
 | Error en el pico | $100\,(Q_{p,sim} - Q_{p,obs})/Q_{p,obs}$ | 0 % | ±20 % |
 
+**¿Por qué calculo cada hora si mis datos son diarios?** Porque son dos cosas distintas: cada cuánto **mides** y cada cuánto **calcula** el modelo.
+
+| Qué | Intervalo | Dónde está | ¿Lo cambias? |
+|---|---|---|---|
+| Lluvia del evento | 1 día | Pluviómetro `P_evento` | **No** |
+| Caudal observado | 1 día | `Q_observado`, o el que descarga el cuaderno | **No** |
+| Cálculo de HEC-HMS | 15 minutos o 1 hora | `Control_Evento`, *Time Interval* | **Sí**, si está en 1 día |
+
+- **No inventas datos.** HEC-HMS reparte la lluvia de cada día en partes iguales. *Ejemplo inventado:* 24 mm en un día son 1 mm cada hora.
+- **Por qué hace falta.** Tu cuenca responde en pocas horas (el retardo). Con un paso de 1 día, el modelo no puede dibujar la subida
+  ni la bajada de la crecida. El hidrograma unitario del SCS pide un paso de hasta 0,29 veces el retardo.
+- **Cómo se compara.** El cuaderno promedia el caudal simulado de cada día y lo compara con el observado de ese día. El NSE, el RMSE y el
+  PBIAS salen de esos **promedios diarios**.
+- **Límite.** No sabes a qué hora llovió. Por eso la hora del pico y el pico instantáneo del evento no se pueden comprobar: decláralo en el 3.4.
+
 **Con datos diarios, «satisfactorio» no siempre es posible.** El cuaderno de insumos imprime el **NSE alcanzable** de tu
 evento (la prueba rápida). Tu meta es acercarte a ese valor con una calibración ordenada y registrada.
 

@@ -68,6 +68,22 @@ El CN cambia ±10 % y el retardo ±20 %. Como el empujón es distinto, no compar
 
 La **hora** del pico sale en pasos del intervalo de cálculo: con 1 hora puede no moverse, aunque sí cambie el **caudal** pico.
 
+### 2.4 Mis datos son diarios: ¿por qué el cálculo va cada 15 minutos o 1 hora?
+
+Cada cuánto **mides** y cada cuánto **calcula** el modelo son cosas distintas. Los datos siguen siendo diarios; solo cambia el paso de cálculo.
+
+| Qué | Intervalo | Dónde está | ¿Lo cambias? |
+|---|---|---|---|
+| Lluvia del evento | 1 día | Pluviómetro `P_evento` | **No** |
+| Caudal observado | 1 día | `Q_observado`, o el que descarga el cuaderno | **No** |
+| Cálculo de HEC-HMS | 15 minutos o 1 hora | `Control_Evento`, *Time Interval* | **Sí**, si está en 1 día |
+
+- **No inventas datos:** HEC-HMS reparte la lluvia de cada día en partes iguales. *Ejemplo inventado:* 24 mm en un día son 1 mm cada hora.
+- **Hace falta** porque la cuenca responde en pocas horas: con un paso de 1 día el modelo no puede dibujar la subida ni la bajada de la crecida.
+  El paso debe ser de hasta 0,29 veces el retardo. En el Carrizal, el retardo menor es 208,6 minutos: 0,29 × 208,6 = 60 minutos.
+- **Se compara por día:** el cuaderno promedia el caudal simulado de cada día antes de calcular NSE, RMSE y PBIAS.
+- **Límite:** no sabes a qué hora llovió, así que la hora del pico y el pico instantáneo del evento no se pueden comprobar. Decláralo en 3.4.
+
 **Para practicar sin proyecto propio:** pon `EJEMPLO = True`. El cuaderno descarga las corridas del Carrizal que hizo el docente (sección 5).
 
 ## 3. Qué obtienes en cada bloque y cómo leerlo
@@ -159,6 +175,6 @@ CN = 74,38 × 0,90 = 66,94; Ia = 0,2 × (25 400 / 66,94 − 254) = 25,09 mm; ret
 | «Varias corridas del evento usan el mismo Basin Model» | Haz una copia por corrida y repite la que se perdió |
 | La hora del pico no cambia en la sensibilidad | HEC-HMS la da en pasos del intervalo de cálculo: mira el caudal pico |
 | «Es un cambio grande» (más de 15 % en el CN) | La humedad antecedente supuesta quizá no representa ese día: discútelo en 3.4 |
-| «Se corrió con Δt = 24 h» | Cambia el intervalo en *Control Specifications* y repite la corrida |
+| «Se corrió con Δt = 24 h» | Cambia *Time Interval* en `Control_Evento` y repite la corrida. El pluviómetro sigue diario (sección 2.4) |
 
 El expediente del capítulo 3 se une al de los capítulos 1 y 2 para el proyecto integrador; la Unidad IV parte del BFI de la sesión 3.4.

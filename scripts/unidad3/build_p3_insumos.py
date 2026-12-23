@@ -8,7 +8,7 @@ from common import md, code, save, GUMBEL, CNB, CAUDAL
 
 
 md(r"""
-# Práctica 3 · Insumos del modelo de crecidas de tu cuenca en HEC-HMS
+# Práctica 3 · Parte 1 · Insumos para correr tu cuenca en HEC-HMS
 ### Hidrología (1CIA-502) · Ingeniería Ambiental · ESPAM MFL · Unidad III (modelación)
 **Docente:** Ing. Cristian Paliz Acosta, MSc.
 
@@ -16,27 +16,31 @@ HEC-HMS no calcula parámetros: **tú se los das**. Este cuaderno prepara y orde
 HEC-HMS para simular las crecidas de tu cuenca de trabajo (la misma de las Unidades I y II), y lo entrega en un
 libro de Excel que también es tu **registro de simulaciones**.
 
-**Cuándo se ejecuta:** una sola vez, en la **sesión 3.1**, antes de abrir HEC-HMS. El libro que descargas trae lo
-que necesitas para los **seis pasos** de la Práctica 3. En las sesiones siguientes solo abres el libro y sigues la
-**guía de HEC-HMS** del final de este cuaderno, que está ordenada por los mismos pasos.
+**La Práctica 3 tiene dos partes, cada una con su cuaderno:**
+
+| Parte | Cuaderno | Empieza con | Termina con |
+|---|---|---|---|
+| **1 · Insumos** (este) | `P3_insumos_hec_hms` | Tu cuenca de la Práctica 1 | **Cinco corridas en HEC-HMS:** `P3_T25_agregado`, `P4_T10`, `P4_T25`, `P4_T100` y `P5_evento_inicial` |
+| **2 · Resultados** | `P3_analisis_resultados_hec_hms` | El ZIP de la carpeta de tu proyecto de HEC-HMS | Dos calibraciones o más, las tormentas de diseño con el modelo calibrado, la sensibilidad y el análisis |
+
+**Cuándo se ejecuta:** una sola vez, en la **sesión 3.1**, antes de abrir HEC-HMS. Después solo abres el libro de Excel
+y sigues la **guía de HEC-HMS** del final de este cuaderno, que llega hasta la corrida inicial del evento.
 
 **Necesitas:** el ZIP (o el `.gpkg`) del paso 2 de la Práctica 1. Opcional: el expediente del capítulo 2, para
 comparar con lo que calculaste en la Unidad II.
 
 ## Los pasos de la Práctica 3, tal como están en el aula virtual
-| Sesión | Paso (aula virtual) | En este cuaderno | En HEC-HMS (guía del final) | Cuaderno de análisis |
+| Sesión | Paso (aula virtual) | En este cuaderno (parte 1) | En HEC-HMS | Cuaderno de resultados (parte 2) |
 |---|---|---|---|---|
 | 3.1 | **Paso 1.** Esquema conceptual de la cuenca (subcuencas, tramos y punto de salida) y reconocimiento de HEC-HMS | Paso 1: subcuencas, tramos y esquema | Reconocer las piezas de HEC-HMS | — |
 | 3.1 | **Paso 2.** Configuración del proyecto de la cuenca con los parámetros del capítulo 2 | Paso 2: CN, Ia, retardo, tormentas y control | Proyecto, pluviómetros, modelo agregado, control | — |
 | 3.2 | **Paso 3.** Simulación de la tormenta de 25 años y contraste con el hidrograma triangular del capítulo 2 | Paso 3: hidrogramas del capítulo 2 | Correr `P3_T25_agregado` | Paso 3 |
 | 3.2 | **Paso 4.** Tránsito por el cauce principal en HEC-HMS y simulación de las tormentas de 10 y 100 años | Paso 4: Muskingum K, X y subtramos | Modelo semidistribuido; `P4_T10`, `P4_T100` y `P4_T25` (base del paso 6) | Paso 4 |
-| 3.3 | **Paso 5.** Calibración del modelo con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5: evento, humedad antecedente y flujo base | `P5_evento_inicial` y `P5_calib_1` a `P5_calib_4` | Paso 5 |
-| 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6: CN ±10 % y retardo ±20 % | `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Paso 6 |
+| 3.3 | **Paso 5.** Calibración del modelo con un evento observado o provisto, ajustando el número de curva y el tiempo de retardo | Paso 5: evento, humedad antecedente y flujo base | Parte 1: `P5_evento_inicial`. Parte 2: `P5_calib_1`, `P5_calib_2` y las tormentas con el modelo calibrado | Paso 5: te da los valores de cada calibración |
+| 3.3 | **Paso 6.** Sensibilidad del caudal pico de 25 años al número de curva y al tiempo de retardo | Paso 6: CN ±10 % y retardo ±20 % | Parte 2: `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Paso 6 |
 | 3.4 | Separación del flujo base en un hidrograma real de la cuenca y cierre del capítulo 3 | Hoja `Caudal_diario` del libro | — | Sesión 3.4 y cierre |
 
-**Trabajo formativo (2 puntos), sesión 3.3:** con los seis pasos corridos, entrega en el aula virtual, hasta el
-**domingo 27 de diciembre de 2026 a las 23:59**, el libro `HMS_<cuenca>_<estudiante>.xlsx` con el registro de
-simulaciones completo y el ZIP del cuaderno de análisis.
+**Formativa de la Unidad III:** se entrega como dice su guía en el aula virtual. Esta práctica no la cambia.
 
 Los bloques **A a D** preparan tu cuenca (librerías, configuración, datos y relieve). Después, el cuaderno sigue
 el orden de los pasos 1 a 6 y termina con el libro de Excel y la guía de HEC-HMS.
@@ -257,7 +261,7 @@ md(r"""
 |---|---|
 | Este cuaderno | 1A subcuencas, uniones y punto de salida · 1B tramos · 1C esquema del modelo |
 | HEC-HMS | Paso 1 de la guía: reconocer las piezas del programa y copiar el esquema |
-| Cuaderno de análisis | — |
+| Cuaderno de resultados (parte 2) | — |
 """)
 
 md(r"""
@@ -450,7 +454,7 @@ md(r"""
 |---|---|
 | Este cuaderno | 2A área, CN, Ia y retardo de cada subcuenca · 2B tormentas de diseño · 2C control e intervalo de cálculo |
 | HEC-HMS | Paso 2 de la guía: proyecto, pluviómetros, modelo agregado, modelos meteorológicos y control |
-| Cuaderno de análisis | — |
+| Cuaderno de resultados (parte 2) | — |
 """)
 
 md(r"""
@@ -558,7 +562,7 @@ md(r"""
 |---|---|
 | Este cuaderno | 3A recalcula tu triangular y tu tormenta de 24 h del capítulo 2 (hoja Referencia_U2) |
 | HEC-HMS | Paso 3 de la guía: correr `P3_T25_agregado` y pegar la tabla |
-| Cuaderno de análisis | Paso 3: la figura de los tres hidrogramas |
+| Cuaderno de resultados (parte 2) | Paso 3: la figura de los tres hidrogramas |
 """)
 
 md(r"""
@@ -609,7 +613,7 @@ md(r"""
 |---|---|
 | Este cuaderno | 4A Muskingum: K, X y subtramos de cada tramo (hoja Tramos) |
 | HEC-HMS | Paso 4 de la guía: modelo semidistribuido; `P4_T10`, `P4_T25`, `P4_T100` y `P4_tramo_T25` |
-| Cuaderno de análisis | Paso 4: hidrogramas de diseño y atenuación en el tramo |
+| Cuaderno de resultados (parte 2) | Paso 4: hidrogramas de diseño y atenuación en el tramo |
 """)
 
 md(r"""
@@ -664,8 +668,8 @@ md(r"""
 | Dónde | Qué haces |
 |---|---|
 | Este cuaderno | 5A evento real: lluvia y caudal diarios, humedad antecedente, CN del evento y flujo base (hoja Evento) |
-| HEC-HMS | Paso 5 de la guía: `P5_evento_inicial` y `P5_calib_1` a `P5_calib_4`, cambiando solo el CN y el retardo |
-| Cuaderno de análisis | Paso 5: NSE, RMSE, PBIAS y error en el pico |
+| HEC-HMS | Paso 5 de la guía: `P5_evento_inicial`. Las calibraciones se corren en la parte 2 |
+| Cuaderno de resultados (parte 2) | Paso 5: indicadores, valores de `P5_calib_1` y `P5_calib_2`, y tormentas con el modelo calibrado |
 """)
 
 md(r"""
@@ -830,8 +834,8 @@ md(r"""
 | Dónde | Qué haces |
 |---|---|
 | Este cuaderno | 6A valores del CN ±10 % y del retardo ±20 % (hoja Sensibilidad) |
-| HEC-HMS | Paso 6 de la guía: `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` |
-| Cuaderno de análisis | Paso 6: índice de sensibilidad y gráfico de tornado |
+| HEC-HMS | Se corre en la parte 2: `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` |
+| Cuaderno de resultados (parte 2) | Paso 6: índice de sensibilidad y gráfico de tornado |
 """)
 
 md(r"""
@@ -876,9 +880,9 @@ GUIA = pd.DataFrame({"Sesión": ["3.1", "3.1", "3.1", "3.2", "3.2", "3.3", "3.3"
     "Paso 3. Simulation Run P3_T25_agregado. Pega la tabla de la unión Salida en la hoja P3_T25_agregado y llena el Registro.",
     "Paso 4. Basin Model Semidistribuido (hojas Elementos, Subcuencas y Tramos). Corre P4_T10, P4_T25 y P4_T100; opcional P4_tramo_T25.",
     "Paso 5. Pluviómetro P_evento, caudal Q_observado (hoja Evento), Control_Evento y Basin Model Semidistribuido_Evento con flujo base.",
-    "Paso 5. Corre P5_evento_inicial y calibra P5_calib_1 a P5_calib_4 cambiando solo el CN y el lag. Marca con «sí» la final en el Registro.",
-    "Paso 6. Con Diseno_T25: P6_CN_menos10, P6_CN_mas10, P6_Lag_menos20 y P6_Lag_mas20 (hoja Sensibilidad). Formativa hasta el 27 dic, 23:59.",
-    "Sesión 3.4. El cuaderno de análisis separa el flujo base de la hoja Caudal_diario y calcula el BFI para cerrar el capítulo 3."]})
+    "Paso 5. Corre P5_evento_inicial: aquí termina la parte 1. En la parte 2 (cuaderno de resultados) calibras P5_calib_1, P5_calib_2… cambiando solo el CN y el lag. Marca con «sí» la final en el Registro.",
+    "Paso 6. Con Diseno_T25: P6_CN_menos10, P6_CN_mas10, P6_Lag_menos20 y P6_Lag_mas20 (hoja Sensibilidad). Se corre en la parte 2.",
+    "Sesión 3.4. El cuaderno de resultados separa el flujo base de la hoja Caudal_diario y calcula el BFI para cerrar el capítulo 3."]})
 NOMBRES_HMS = {"Subcuenca": "Nombre (Subbasin)", "Área (km²)": "Area (KM2)", "Aguas abajo": "Downstream", "CN": "Curve Number",
                "Ia (mm)": "Initial Abstraction (MM)", "Impermeable (%)": "Impervious (%)", "Lag (min)": "Lag Time (MIN)"}
 SUBH = SUB.rename(columns=NOMBRES_HMS); AGRH = AGR.rename(columns=NOMBRES_HMS)
@@ -971,7 +975,7 @@ except ImportError:
 
 md(r"""
 ---
-# Guía de HEC-HMS, por pasos de la Práctica 3
+# Guía de HEC-HMS · Parte 1: de cero a la corrida inicial
 Trabaja con el libro `HMS_<cuenca>_<estudiante>.xlsx` abierto al lado. Los nombres de los menús son los de
 HEC-HMS 4.x en inglés; si tu versión cambia un nombre, busca el más parecido. Guarda seguido con **File → Save**.
 
@@ -981,8 +985,8 @@ HEC-HMS 4.x en inglés; si tu versión cambia un nombre, busca el más parecido.
 | 2 | 3.1 | — | Lluvia_diseno, Subcuencas (fila AGREGADO), Control |
 | 3 | 3.2 | `P3_T25_agregado` | Referencia_U2, Registro |
 | 4 | 3.2 | `P4_T10`, `P4_T25`, `P4_T100`, `P4_tramo_T25` (opcional) | Elementos, Subcuencas, Tramos, Registro |
-| 5 | 3.3 | `P5_evento_inicial`, `P5_calib_1` a `P5_calib_4` | Evento, Subcuencas, Control, Registro |
-| 6 | 3.3 | `P6_CN_menos10`, `P6_CN_mas10`, `P6_Lag_menos20`, `P6_Lag_mas20` | Sensibilidad, Registro |
+| 5 (inicio) | 3.3 | `P5_evento_inicial` | Evento, Subcuencas, Control, Registro |
+| 5 (calibración) y 6 | 3.3 | Van en la **parte 2** (cuaderno de resultados) | — |
 
 ### Paso 1 · Esquema conceptual y reconocimiento de HEC-HMS (sesión 3.1)
 1. Abre HEC-HMS. A la izquierda está el **explorador** con tres pestañas: *Components* (las piezas del modelo),
@@ -1035,7 +1039,7 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
     la hora del pico y el volumen (columnas amarillas).
 15. Abre **Time-Series Table** de `Salida`, haz clic dentro de la tabla, **Ctrl+A** y **Ctrl+C**, y pega con **Ctrl+V**
     en la celda **A1** de la hoja `P3_T25_agregado`.
-16. Opcional: sube el **ZIP de la carpeta de tu proyecto de HEC-HMS** al cuaderno `P3_analisis_resultados_hec_hms.ipynb` y mira el **paso 3**. Lee tus corridas directamente, sin el libro.
+16. Compara ese pico con tu predicción y con la hoja *Referencia_U2*. El análisis completo se hace en la parte 2.
 
 ### Paso 4 · Tránsito por el cauce principal y tormentas de 10 y 100 años (sesión 3.2)
 17. Crea el Basin Model `Semidistribuido`. Si quieres ver el relieve, añade como mapa de fondo los *shapefiles* de
@@ -1051,11 +1055,12 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
 23. Crea y corre `P4_T10`, `P4_T25` y `P4_T100` (Basin Model `Semidistribuido`, `Control_Diseno`). Copia cada tabla de
     `Salida` en su hoja y llena el **Registro**, como en los puntos 14 y 15.
 24. Opcional: de `P4_T25`, copia la **Time-Series Table** del tramo `R_Tramo1` (entrada y salida) en la hoja `P4_tramo_T25`.
-25. Opcional: sube el **ZIP de la carpeta de tu proyecto de HEC-HMS** al cuaderno de análisis y mira el **paso 4**.
+25. Mira el *Summary* de `P4_T100`: ¿el pico es el doble del de `P4_T10`? Anótalo; lo revisas en la parte 2.
 
-### Paso 5 · Calibración ajustando el número de curva y el tiempo de retardo (sesión 3.3)
+### Paso 5 · Corrida inicial del evento (sesión 3.3)
 26. Crea el pluviómetro `P_evento` con **Time Interval: 1 Day**, ventana igual a `Control_Evento` (hoja **Control**),
-    valores de **P (mm)** de la hoja **Evento**. Luego, en **Discharge Gages**, `Q_observado`, **1 Day**, valores de
+    valores de **P (mm)** de la hoja **Evento**. Aunque la lluvia sea diaria, el
+    **intervalo de cálculo** de `Control_Evento` es el de la hoja **Control** (minutos), nunca 1 día. Luego, en **Discharge Gages**, `Q_observado`, **1 Day**, valores de
     **Q observado (m³/s)**. Crea las Control Specifications `Control_Evento` (hoja **Control**).
 27. Copia el Basin Model `Semidistribuido` (clic derecho → *Create Copy*) como `Semidistribuido_Evento`. En cada subcuenca:
     **CN evento** e **Ia evento** de la hoja **Subcuencas**; **Baseflow: Recession** con **Initial Type: Discharge Per
@@ -1065,24 +1070,21 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
 29. Crea el Meteorologic Model `Evento` (Specified Hyetograph, pluviómetro `P_evento` en todas las subcuencas; en *Basins*,
     **Include Subbasins: Yes** para `Semidistribuido_Evento`). Crea y corre la Simulation Run `P5_evento_inicial` con
     `Semidistribuido_Evento`, `Evento` y `Control_Evento`.
-30. Calibra **cambiando una cosa a la vez**: primero el **número de curva** y luego el **tiempo de retardo** (*Lag Time*)
-    de las subcuencas. Corre `P5_calib_1`, `P5_calib_2`, `P5_calib_3` y `P5_calib_4` (con
-    `Semidistribuido_Evento`, `Evento` y `Control_Evento`). Anota en **Registro** qué cambiaste en cada una y marca con «sí»
-    la calibración final. Cada corrida es evidencia de TAC. Si necesitas más de cuatro, guarda solo las cuatro mejores
-    (la final entre ellas) y anota las demás en la columna «Qué observaste».
-31. Opcional: sube el **ZIP de la carpeta de tu proyecto de HEC-HMS** al cuaderno de análisis y mira el **paso 5**.
 
-### Paso 6 · Sensibilidad del caudal pico de 25 años (sesión 3.3)
-32. Sobre una copia de `Semidistribuido`, cambia el CN de **todas** las subcuencas con los valores de la hoja
-    **Sensibilidad** (con su Ia) y corre `P6_CN_menos10` y `P6_CN_mas10` con `Diseno_T25` y `Control_Diseno`. Vuelve a
-    los valores originales y haz lo mismo con el retardo (`P6_Lag_menos20`, `P6_Lag_mas20`).
-33. Opcional: sube el **ZIP de la carpeta de tu proyecto de HEC-HMS** al cuaderno de análisis y mira el **paso 6**.
+### Fin de la parte 1 · Revisa y comprime tu proyecto
+| Corrida | Basin Model | Meteorologic Model | Control | ¿Lista? |
+|---|---|---|---|---|
+| `P3_T25_agregado` | `Agregado` | `Diseno_T25` | `Control_Diseno` | ☐ |
+| `P4_T10` | `Semidistribuido` | `Diseno_T10` | `Control_Diseno` | ☐ |
+| `P4_T25` | `Semidistribuido` | `Diseno_T25` | `Control_Diseno` | ☐ |
+| `P4_T100` | `Semidistribuido` | `Diseno_T100` | `Control_Diseno` | ☐ |
+| `P5_evento_inicial` | `Semidistribuido_Evento` | `Evento` | `Control_Evento` | ☐ |
 
-**Trabajo formativo (2 puntos):** con los seis pasos corridos, entrega en el aula virtual, **hasta el domingo 27 de
-diciembre de 2026 a las 23:59**, este libro con el registro de simulaciones completo y el ZIP del cuaderno de análisis.
-
-### Sesión 3.4 · Flujo base y cierre del capítulo 3
-No se usa HEC-HMS. El cuaderno de análisis descarga el caudal diario de tu cuenca, separa el flujo base, calcula el índice de flujo base (BFI) y arma el cierre del capítulo 3.
+30. En el *Summary* de cada subcuenca, **Total Precipitation** debe ser la lluvia que escribiste. Si falta un poco, se
+    perdió la primera hora: vuelve al punto 6.
+31. **File → Save**, **cierra** HEC-HMS y comprime en ZIP la carpeta del proyecto (la que contiene el archivo `.hms`).
+32. Abre el cuaderno de la **parte 2**, `P3_analisis_resultados_hec_hms.ipynb`, y sube ese ZIP. Te dirá con qué valores correr
+    `P5_calib_1` y `P5_calib_2`, luego las tormentas de diseño con el modelo calibrado y, al final, la sensibilidad.
 """)
 save(sys.argv[1] if len(sys.argv) > 1 else "P3_insumos_hec_hms.ipynb")
 

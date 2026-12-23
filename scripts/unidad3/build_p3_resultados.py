@@ -608,6 +608,20 @@ dice hacia dónde mover cada parámetro, uno a la vez.
   retardo cambia 20 %: **menor** si tu pico llega tarde o es bajo; **mayor** si llega temprano o es alto. Es **un solo**
   sentido, el que acerca tu pico al observado, y es un primer tanteo.
 
+**¿Por qué el CN de `P5_calib_1` no es el que tenías?** Porque calibrar es justamente cambiarlo hasta que el modelo dé el volumen del
+río. El CN original salió de los mapas de suelo y cobertura; el nuevo sale del evento. El cuaderno lo hace en cuatro pasos y
+muestra la tabla:
+1. Compara el volumen simulado con el observado y ve cuánto sobra o falta.
+2. Prueba un **mismo factor** para el CN de todas las subcuencas: CN nuevo = CN original × factor.
+3. Con cada CN nuevo calcula $S = 25\,400/CN - 254$, $Ia = 0{,}2\,S$ y la escorrentía $P_e = (P - Ia)^2/(P + 0{,}8\,S)$.
+4. Se queda con el factor que iguala el volumen de toda la cuenca.
+
+| | Calibración 1 | Sensibilidad |
+|---|---|---|
+| Pregunta | ¿Qué CN reproduce el volumen del río? | ¿Cuánto se mueve el pico si el CN cambia? |
+| Cambio del CN | El que **resulte** de tu evento | **±10 %** fijo |
+| Tormenta | Evento | T25 |
+
 Son **puntos de partida**, no la respuesta. Si puedes mejorar, corre `P5_calib_3`, `P5_calib_4`… y defiende por qué paraste.
 
 **En HEC-HMS, paso a paso:**
@@ -623,7 +637,7 @@ Son **puntos de partida**, no la respuesta. Si puedes mejorar, corre `P5_calib_3
 Usa una **copia por corrida**: si editas el mismo modelo, HEC-HMS borra los valores anteriores.
 """)
 code(r"""
-PROP = None
+PROP = DEDONDE = None
 ia = lambda cn: 0.2 * (25400 / cn - 254)
 def valores(cns, lags, factor_cn, factor_lag):
     cn = np.minimum(np.asarray(cns, float) * factor_cn, 98).round(2); return cn, ia(cn).round(2), (np.asarray(lags, float) * factor_lag).round(1)
@@ -660,6 +674,13 @@ else:
         p1 = parametros(c1); v2 = valores(cn_escrito(p1), p1["Lag (min)"].fillna(pd.Series(LAG0)), 1, F_LAG)
     PROP = pd.DataFrame({"Subcuenca": pi_.Subcuenca, "CN inicial": cn0.round(2), "Ia inicial (mm)": ia(cn0).round(2), "Lag inicial (min)": LAG0.round(1)})
     print(f"\nDe aquí partes · {INICIAL['nombre']} (Basin Model «{INICIAL['basin']}»)"); display(PROP)
+    cn1 = np.minimum(cn0 * F_CN, 98); esc = lambda cns: np.array([pe_scs(p, c) for p, c in zip(pt, cns)]); e0_, e1_ = esc(cn0), esc(cn1)
+    DEDONDE = pd.DataFrame({"Subcuenca": [*pi_.Subcuenca, "Toda la cuenca (media por área)"], "Área (km²)": [*ar, ar.sum()], "Lluvia del evento (mm)": [*pt, np.average(pt, weights=ar)],
+        "CN original": [*cn0, np.average(cn0, weights=ar)], "Factor": [F_CN] * (len(ar) + 1), "CN nuevo": [*cn1, np.average(cn1, weights=ar)],
+        "Escorrentía antes (mm)": [*e0_, np.average(e0_, weights=ar)], "Escorrentía después (mm)": [*e1_, np.average(e1_, weights=ar)]})
+    print("\n¿De dónde sale el CN de P5_calib_1? CN nuevo = CN original × factor. El factor es el mismo en todas las subcuencas")
+    print(f"y se busca hasta que la escorrentía de toda la cuenca baje o suba lo que le falta al volumen: {e0_ @ ar / ar.sum():.1f} − ({INICIAL['vol']:.1f} − {vobs:.1f}) = {meta:.1f} mm.")
+    display(DEDONDE.round({"Área (km²)": 1, "Lluvia del evento (mm)": 2, "CN original": 2, "Factor": 4, "CN nuevo": 2, "Escorrentía antes (mm)": 1, "Escorrentía después (mm)": 1}))
     copiar("P5_calib_1", INICIAL["basin"], "Evento_Calib_1", INICIAL["met"], INICIAL["control"], pi_.Subcuenca, v1, "CN e Ia")
     copiar("P5_calib_2", c1["basin"] if c1 else "Evento_Calib_1", "Evento_Calib_2", INICIAL["met"], INICIAL["control"], pi_.Subcuenca, v2, "solo el retardo")
     print(f"Llevas {len(CALIBS)} calibración(es)." + (" Necesitas al menos dos." if len(CALIBS) < 2 else " Tienes el mínimo; sigue solo si puedes explicar qué mejorarías."))
@@ -973,7 +994,7 @@ if SENS is not None:
     for _, r in SENS.iterrows(): exp.append(("3.5", f"ΔQp {r['Parámetro']} {r['Cambio (%)']:+d} %", round(r["ΔQp (%)"], 1), "%", fu))
 exp += [("3.6", *x) for x in BF_RES]
 EXP = pd.DataFrame([("3",) + x for x in exp], columns=["capitulo", "apartado", "campo", "valor", "unidad", "fuente"])
-for nombre, df in (("expediente_P3_resultados", EXP), ("registro_simulaciones", REVISION), ("parametros", PAR), ("tabla_3_2_sintesis", P4), ("aporte_subcuencas", SUBT), ("transito_tramo", TRAMO), ("calibracion", CAL), ("diseno_calibrado", DISCAL), ("hoja_de_valores", VALORES), ("corridas_que_faltan", PLAN), ("sensibilidad", SENS)):
+for nombre, df in (("expediente_P3_resultados", EXP), ("registro_simulaciones", REVISION), ("parametros", PAR), ("tabla_3_2_sintesis", P4), ("aporte_subcuencas", SUBT), ("transito_tramo", TRAMO), ("calibracion", CAL), ("diseno_calibrado", DISCAL), ("de_donde_sale_el_CN", DEDONDE), ("hoja_de_valores", VALORES), ("corridas_que_faltan", PLAN), ("sensibilidad", SENS)):
     if df is not None: df.to_csv(f"salidas/{nombre}_{CUENCA}_{SLUG}.csv", index=nombre == "calibracion", encoding="utf-8-sig")
 paquete = shutil.make_archive(f"Practica3_Resultados_{CUENCA}_{SLUG}", "zip", "salidas"); print("✅ Paquete:", paquete)
 try:

@@ -95,7 +95,7 @@ Cada cuánto **mides** y cada cuánto **calcula** el modelo son cosas distintas.
 | Paso 3 | `P3r_01`: HEC-HMS frente al triangular | Misma área, CN y lluvia: la diferencia es del método | 3.2 |
 | Paso 4 | Tabla 3.2, aporte por subcuenca, tramo; `P3r_02` a `P3r_04` | Compara cuánto crece la lluvia, el volumen y el pico. Los picos de las subcuencas no se suman: llegan a horas distintas | 3.3 |
 | Paso 5 | `P3r_05`: evento observado frente a simulado; NSE, RMSE, PBIAS | PBIAS **negativo** = el modelo da agua de más. Mira el NSE **y** el PBIAS: uno puede ser bueno y el otro no | 3.4 |
-| 5B | Valores de `P5_calib_1` y `P5_calib_2` | El CN se busca para que el volumen simulado sea el observado; el retardo, según si tu pico llega tarde, temprano, alto o bajo. Son puntos de partida: puedes seguir calibrando | 3.4 |
+| 5B | Tabla «de dónde sale el CN» y valores de `P5_calib_1` y `P5_calib_2` | El CN se busca para que el volumen simulado sea el observado; el retardo, según si tu pico llega tarde, temprano, alto o bajo. Son puntos de partida: puedes seguir calibrando | 3.4 |
 | 5C | Parámetros de diseño calibrados y `P3r_08`: diseño antes y después | Si el CN calibrado queda entre el de diseño y el del evento, lo explica la humedad del suelo y el diseño no cambia. Presenta los dos picos: es una extrapolación | 3.4 |
 | Paso 6 | Valores de las cuatro corridas, **hoja de valores** y `P3r_06`: sensibilidad | Si \|IS\| > 1, el pico cambia más que el parámetro | 3.5 |
 | Sesión 3.4 | `P3r_07`: flujo base, BFI y recesión | BFI cerca de 0: el río vive de la lluvia; cerca de 1: del agua subterránea | 3.6 |
@@ -152,8 +152,25 @@ Estas corridas **aún no están hechas** en HEC-HMS: la tabla dice con qué valo
 | `P6_Lag_menos20` | T25 | 74,38 / 68,45 / 72,59 | 17,50 / 23,41 / 19,18 | **188,6 / 250,2 / 166,8** |
 | `P6_Lag_mas20` | T25 | 74,38 / 68,45 / 72,59 | 17,50 / 23,41 / 19,18 | **282,9 / 375,4 / 250,3** |
 
-**De dónde salen.** *Calibración:* el modelo dio 27,0 mm y el río 20,0; sobra 35 % de volumen, y el cuaderno encuentra que bajar el CN 7,5 %
-(× 0,925) lo cierra. Después baja el retardo 20 %, porque con ese CN el pico quedaría bajo. Ese segundo valor es **provisional**: el
+**De dónde sale el CN de `P5_calib_1`, paso a paso.** No es el CN original porque calibrar es cambiarlo hasta que el modelo dé el volumen del río.
+
+1. **Comparar el volumen.** El modelo dio 27,0 mm y el río 20,0: sobran 7,0 mm (35 %). Para que escurra menos, el CN tiene que bajar.
+2. **Buscar un solo factor** para las tres subcuencas. El cuaderno prueba valores hasta que el volumen de toda la cuenca cierra: **0,9253**, es decir, −7,5 %.
+3. **Calcular el CN nuevo.** En la Baja: 74,38 × 0,9253 = 68,82.
+4. **Recalcular el Ia y comprobar.** S = 25 400 / 68,82 − 254 = 115,1 mm; Ia = 0,2 × 115,1 = 23,02 mm; con 88,63 mm de lluvia,
+   Pe = (88,63 − 23,02)² / (88,63 + 0,8 × 115,1) = 23,8 mm.
+
+| Subcuenca | CN original | Factor | CN nuevo | Escorrentía antes (mm) | Escorrentía después (mm) |
+|---|---|---|---|---|---|
+| Baja | 74,38 | 0,9253 | 68,82 | 31,9 | 23,8 |
+| Alta | 68,45 | 0,9253 | 63,34 | 23,3 | 17,0 |
+| Mosca | 72,59 | 0,9253 | 67,17 | 29,2 | 21,7 |
+| **Toda la cuenca** (media por área) | 70,96 | 0,9253 | 65,66 | 26,9 | **19,9** |
+
+El río dio 20,0 mm: el volumen queda cerrado. **No es el −10 % de la sensibilidad** (66,94 / 61,60 / 65,33): ese porcentaje es fijo y solo sirve
+para ver cuánto se mueve el pico de T25. El −7,5 % es lo que pidió este evento; en otra cuenca saldrá otro número.
+
+**De dónde sale lo demás.** *Retardo de `P5_calib_2`:* baja 20 %, porque con ese CN el pico quedaría bajo. Ese segundo valor es **provisional**: el
 evento se corrió con un intervalo de 1 día y hay que repetirlo con 15 minutos o 1 hora. *Sensibilidad, a mano para la subcuenca Baja:*
 CN = 74,38 × 0,90 = 66,94; Ia = 0,2 × (25 400 / 66,94 − 254) = 25,09 mm; retardo = 235,7 min, sin cambio.
 `P5_T25_calibrado` no está en la tabla porque sus valores salen después de correr las calibraciones.

@@ -250,7 +250,8 @@ for T, p_ in P24.items():
     c = POR_PAPEL.get(f"T{T}")
     if p_ and c and abs(c["P"] / p_ - 1) > 0.005:
         print(f"⚠️  T = {T}: HEC-HMS recibió {c['P']:.2f} mm y tu capítulo 2 dice {p_:.1f} mm ({c['P'] - p_:+.2f} mm). "
-              "Suele faltar la primera hora: la primera fila del pluviómetro va a la hora 01:00, no a las 00:00.")
+              "HEC-HMS no usa la fila de las 00:00 (cada valor pertenece a la hora en que termina): pega la columna completa desde las 01:00. "
+              "Para la sensibilidad puedes seguir así si todas las corridas de esa tormenta usan la misma lluvia; para el trabajo final, corrígela y vuelve a correr.")
 """)
 
 md(r"""

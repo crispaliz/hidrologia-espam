@@ -1013,9 +1013,10 @@ HEC-HMS 4.x en inglés; si tu versión cambia un nombre, busca el más parecido.
    - Pestaña *Time-Series Gage*: **Data Source: Manual Entry**, **Units: Incremental Millimeters**, **Time Interval: 1 Hour**.
    - Pestaña *Time Window*: el mismo inicio y fin de la hoja **Control**, fila `Control_Diseno` (el pluviómetro debe
      cubrir toda la simulación).
-   - Pestaña *Table*: pega la columna **T25** de la hoja **Lluvia_diseno**, con el primer valor en la fila de las **01:00**
-     (la fila de las 00:00 va vacía o en cero: HEC-HMS no usa ese dato y perderías la primera hora de lluvia). Solo las primeras 24 horas tienen lluvia;
-     el resto son ceros y también se pegan.
+   - Pestaña *Table*: pega la columna **T25** de la hoja **Lluvia_diseno**, completa, desde la fila de las **01:00**. Es una
+     regla de HEC-HMS: cada valor pertenece a la hora en que **termina** (el de las 01:00 es lo que llovió de 00:00 a 01:00), así que
+     la fila de las 00:00 no se usa. La hoja ya viene con esas horas. Solo las primeras 24 horas tienen lluvia; el resto son ceros y
+     también se pegan.
 7. Repite para `P_T10` y `P_T100`.
 8. **Components → Create Component → Basin Model**, nombre `Agregado`. Con la herramienta **Subbasin Creation Tool**
    haz clic en el mapa y nómbrala `W_Cuenca`. Con **Junction Creation Tool** crea `Salida`.
@@ -1085,8 +1086,8 @@ mayor o menor que tu triangular a mano (hoja *Referencia_U2*)? ¿Por qué?
 | `P4_T100` | `Semidistribuido` | `Diseno_T100` | `Control_Diseno` | ☐ |
 | `P5_evento_inicial` | `Semidistribuido_Evento` | `Evento` | `Control_Evento` | ☐ |
 
-30. En el *Summary* de cada subcuenca, **Total Precipitation** debe ser la lluvia que escribiste. Si falta un poco, se
-    perdió la primera hora: vuelve al punto 6.
+30. En el *Summary* de cada subcuenca, **Total Precipitation** debe ser la lluvia que escribiste. Si falta un poco, la
+    columna se pegó desde las 00:00, fila que HEC-HMS no usa: pégala desde las 01:00 (punto 6).
 31. **File → Save**, **cierra** HEC-HMS y comprime en ZIP la carpeta del proyecto (la que contiene el archivo `.hms`).
 32. Abre el cuaderno de la **parte 2**, `P3_analisis_resultados_hec_hms.ipynb`, y sube ese ZIP. Te dirá con qué valores correr
     `P5_calib_1` y `P5_calib_2`, las cuatro de sensibilidad (hoja **Sensibilidad**, solo con la tormenta de 25 años) y, al final, `P5_T25_calibrado`.

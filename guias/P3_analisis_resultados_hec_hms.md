@@ -74,7 +74,7 @@ La **hora** del pico sale en pasos del intervalo de cálculo: con 1 hora puede n
 
 | Bloque | Resultado | Cómo leerlo | Va a |
 |---|---|---|---|
-| 2 | Registro de simulaciones y revisión de la lluvia | Si HEC-HMS recibió menos lluvia que la de tu capítulo 2, falta una hora en el pluviómetro | Anexo (TAC) |
+| 2 | Registro de simulaciones y revisión de la lluvia | Si HEC-HMS recibió menos lluvia que la de tu capítulo 2, la columna se pegó desde las 00:00, fila que HEC-HMS no usa (sección 6) | Anexo (TAC) |
 | Pasos 1 y 2 | Parámetros de cada subcuenca y del tramo | El **CN efectivo** se despeja de la lluvia y el exceso: debe ser igual al que escribiste | 3.1 |
 | Paso 3 | `P3r_01`: HEC-HMS frente al triangular | Misma área, CN y lluvia: la diferencia es del método | 3.2 |
 | Paso 4 | Tabla 3.2, aporte por subcuenca, tramo; `P3r_02` a `P3r_04` | Compara cuánto crece la lluvia, el volumen y el pico. Los picos de las subcuencas no se suman: llegan a horas distintas | 3.3 |
@@ -143,8 +143,9 @@ CN = 74,38 × 0,90 = 66,94; Ia = 0,2 × (25 400 / 66,94 − 254) = 25,09 mm; ret
 `P5_T25_calibrado` no está en la tabla porque sus valores salen después de correr las calibraciones.
 
 **Dos cosas que este ejemplo enseña a revisar**
-1. **Lluvia:** HEC-HMS recibió 94,35 mm y no 95,4 en T = 10 (tampoco completa en 25 y 100). El primer valor se escribió en la
-   fila de las 00:00, que HEC-HMS no usa; la tormenta quedó corrida una hora y sin su primer bloque. Va en la fila de las 01:00.
+1. **Lluvia:** HEC-HMS recibió 94,35 mm y no 95,4 en T = 10 (tampoco completa en 25 y 100). Es una regla
+   de HEC-HMS: cada valor pertenece a la hora en que **termina**, así que la fila de las 00:00 no se usa. Aquí la columna se pegó desde esa
+   fila: faltó el primer valor y la tormenta quedó una hora antes. Se pega completa desde las 01:00.
 2. **Intervalo:** el evento necesita `Control_Evento` con 15 minutos o 1 hora, aunque la lluvia sea diaria.
 
 ## 6. Señales de alerta y qué pasa después
@@ -154,7 +155,7 @@ CN = 74,38 × 0,90 = 66,94; Ia = 0,2 × (25 400 / 66,94 − 254) = 25,09 mm; ret
 | «No hay archivos .results» | Corre las simulaciones (*Compute*) y sube la carpeta completa |
 | «Falta el .dss» | Subiste solo los `.results`: sube el ZIP de toda la carpeta |
 | «No reconozco para qué sirve…» | Escribe el papel de esa corrida en `PAPEL` |
-| «HEC-HMS recibió … mm y tu capítulo 2 dice …» | Revisa la primera hora del pluviómetro y vuelve a correr |
+| «HEC-HMS recibió … mm y tu capítulo 2 dice …» | HEC-HMS no usa la fila de las 00:00: pega la columna completa desde las 01:00. Para la **sensibilidad** puedes dejarla como está, si `P4_T25` y las cuatro `P6_…` usan la misma lluvia. Para el **trabajo final**, corrígela y repite las tormentas |
 | «Varias corridas del evento usan el mismo Basin Model» | Haz una copia por corrida y repite la que se perdió |
 | La hora del pico no cambia en la sensibilidad | HEC-HMS la da en pasos del intervalo de cálculo: mira el caudal pico |
 | «Es un cambio grande» (más de 15 % en el CN) | La humedad antecedente supuesta quizá no representa ese día: discútelo en 3.4 |
